@@ -4,7 +4,9 @@
 
 An enterprise Next.js 15 + Supabase PostgreSQL web platform for garbage collection companies to manage customers by operating area, run monthly ZMW billing, record payments, dispatch fleets and drivers, track waste disposal, and send WhatsApp notifications.
 
+- **GitHub Repository:** https://github.com/kindelandube3/garbage-collection-admin-system1
 - **Google Stitch V2 Design Presentation (Public):** https://stitch.google.com/projects/5158615246505304407
+- **Database Backend:** Supabase PostgreSQL (19 tables via `supabase/migrations/0001_initial_schema.sql` & `0003_enterprise_saas_platform.sql`, connected via `.env.local`)
 - **Staff User Guide:** [`docs/STAFF-USER-GUIDE.md`](docs/STAFF-USER-GUIDE.md)
 - **Design System Spec:** [`DESIGN.md`](DESIGN.md) & [`docs/brand-sheet.md`](docs/brand-sheet.md)
 

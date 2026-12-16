@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-16
 - **Product:** EcoCollect (*"Cleaner Cities. Smarter Collections."*)
-- **GitHub Repository:** https://github.com/kindelandube3/garbage-collection-admin-system
+- **GitHub Repository:** https://github.com/kindelandube3/garbage-collection-admin-system1
 - **Stitch Owner Account:** `kindelandube3@gmail.com` (Kindelan Dube)
 - **Active Stitch V2 Project Name:** `EcoCollect — Enterprise Waste Management Platform`
 - **Active Stitch V2 Project ID:** `5158615246505304407` (`projectType: DESIGN_V2`)
@@ -13,13 +13,14 @@
 
 ---
 
-## 1. Verified GitHub Branches (Local == Remote)
+## 1. Verified GitHub Branches (Local == Remote, `kindelandube3` Only)
 
 | Branch | Verified SHA (Local & `origin`) | GitHub URL |
 | --- | --- | --- |
-| `S6-brand-and-theme-tokens` | `a42306250a635b04da5b7b3393ad34659fb8e7f9` (`a423062`) | https://github.com/kindelandube3/garbage-collection-admin-system/tree/S6-brand-and-theme-tokens |
-| `S7-shared-layout-components` | `10c1d56bbcaa399379efdb595a839d18b119d743` (`10c1d56`) | https://github.com/kindelandube3/garbage-collection-admin-system/tree/S7-shared-layout-components |
-| `feat/ecocollect-enterprise-platform` | `caa0a265c2c2ce3d3eb86011e771552df409b734` (`caa0a26`) | https://github.com/kindelandube3/garbage-collection-admin-system/tree/feat/ecocollect-enterprise-platform |
+| `main` | `b68d2c7c0de37d89bda0221ca267ed20e83332b7` (`b68d2c7`) | https://github.com/kindelandube3/garbage-collection-admin-system1/tree/main |
+| `S6-brand-and-theme-tokens` | `6f287b0cccf310e14d38fd605834650284940a23` (`6f287b0`) | https://github.com/kindelandube3/garbage-collection-admin-system1/tree/S6-brand-and-theme-tokens |
+| `S7-shared-layout-components` | `60654e9c05d71c433b8f3269b0e318b21a6ea04b` (`60654e9`) | https://github.com/kindelandube3/garbage-collection-admin-system1/tree/S7-shared-layout-components |
+| `feat/ecocollect-enterprise-platform` | `b68d2c7c0de37d89bda0221ca267ed20e83332b7` (`b68d2c7`) | https://github.com/kindelandube3/garbage-collection-admin-system1/tree/feat/ecocollect-enterprise-platform |
 
 ---
 
