@@ -1,50 +1,52 @@
 @import "tailwindcss";
 
-/* EcoCollect Admin Design System — Task S6 */
+/* KINVCFLOW Admin Design System — Modern Azure */
 :root {
   /* Core surfaces */
-  --color-bg: #071b12;
-  --color-sidebar: #0b2418;
-  --color-surface: #10291d;
-  --color-surface-elevated: #163627;
-  --color-surface-hover: #1b4230;
+  --color-bg: #f3f6f9; /* Cloud Grey */
+  --color-sidebar: #123b63; /* Deep Azure */
+  --color-surface: #ffffff; /* Pure White */
+  --color-surface-elevated: #eaf4fc; /* Pale Azure */
+  --color-surface-hover: #dcebf9;
 
-  /* Brand greens */
-  --color-primary: #20c769;
-  --color-primary-hover: #19b25c;
-  --color-primary-deep: #14532d;
-  --color-primary-soft: #a7f3c4;
-  --color-primary-tint: rgba(32, 199, 105, 0.14);
+  /* Brand blues */
+  --color-primary: #1769aa; /* Primary Blue */
+  --color-primary-hover: #123b63; /* Deep Azure */
+  --color-primary-deep: #123b63;
+  --color-primary-soft: #1769aa;
+  --color-primary-tint: rgba(23, 105, 170, 0.1);
+  --color-accent: #55a9e8; /* Sky Blue */
+  --color-heading: #123b63; /* Deep Azure */
 
   /* Typography */
-  --color-text: #f5f7f5;
-  --color-text-muted: #a6b5aa;
-  --color-text-subtle: #7e9385;
+  --color-text: #34495e; /* Slate Text */
+  --color-text-muted: #5a6f82;
+  --color-text-subtle: #7a8fa3;
 
   /* Borders */
-  --color-border: #294536;
-  --color-border-strong: #385d49;
+  --color-border: #d7e0e8; /* Border Grey */
+  --color-border-strong: #b9c9d6;
 
   /* Semantic status colours */
-  --color-success: #20c769;
-  --color-success-bg: rgba(32, 199, 105, 0.14);
-  --color-success-text: #a7f3c4;
-  --color-success-border: rgba(32, 199, 105, 0.35);
+  --color-success: #1e8e5a;
+  --color-success-bg: rgba(30, 142, 90, 0.1);
+  --color-success-text: #157347;
+  --color-success-border: rgba(30, 142, 90, 0.3);
 
-  --color-warning: #e9a23b;
-  --color-warning-bg: rgba(233, 162, 59, 0.14);
-  --color-warning-text: #f7cf86;
-  --color-warning-border: rgba(233, 162, 59, 0.35);
+  --color-warning: #b7791f;
+  --color-warning-bg: rgba(183, 121, 31, 0.12);
+  --color-warning-text: #8a5a00;
+  --color-warning-border: rgba(183, 121, 31, 0.32);
 
-  --color-danger: #ef6464;
-  --color-danger-bg: rgba(239, 100, 100, 0.14);
-  --color-danger-text: #fca5a5;
-  --color-danger-border: rgba(239, 100, 100, 0.35);
+  --color-danger: #c0392b;
+  --color-danger-bg: rgba(192, 57, 43, 0.1);
+  --color-danger-text: #a02a1e;
+  --color-danger-border: rgba(192, 57, 43, 0.28);
 
-  --color-info: #60a5fa;
-  --color-info-bg: rgba(96, 165, 250, 0.14);
-  --color-info-text: #bfdbfe;
-  --color-info-border: rgba(96, 165, 250, 0.35);
+  --color-info: #1769aa;
+  --color-info-bg: rgba(23, 105, 170, 0.1);
+  --color-info-text: #1769aa;
+  --color-info-border: rgba(23, 105, 170, 0.28);
 
   /* Radii */
   --radius-sm: 0.5rem;
@@ -53,11 +55,11 @@
   --radius-xl: 1.25rem;
 
   /* Shadows & restrained glow */
-  --shadow-card: 0 10px 30px -12px rgba(2, 12, 8, 0.55);
-  --shadow-elevated: 0 18px 40px -16px rgba(2, 12, 8, 0.72);
-  --shadow-active-glow: 0 0 0 1px rgba(32, 199, 105, 0.35),
-    0 8px 24px -6px rgba(32, 199, 105, 0.28);
-  --shadow-focus-ring: 0 0 0 3px rgba(32, 199, 105, 0.35);
+  --shadow-card: 0 10px 30px -12px rgba(18, 59, 99, 0.16);
+  --shadow-elevated: 0 18px 40px -16px rgba(18, 59, 99, 0.24);
+  --shadow-active-glow: 0 0 0 1px rgba(23, 105, 170, 0.3),
+    0 8px 24px -6px rgba(23, 105, 170, 0.22);
+  --shadow-focus-ring: 0 0 0 3px rgba(23, 105, 170, 0.25);
 
   /* Motion */
   --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -66,7 +68,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   background-color: var(--color-bg);
 }
 
@@ -76,6 +78,36 @@ body {
   font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-heading);
+}
+
+/* Dark surfaces (sidebar, photographic hero panels, dark footers):
+   locally invert the text/surface tokens so nested components stay legible. */
+.eco-sidebar,
+.eco-on-dark {
+  color: #ffffff;
+  --color-text: #ffffff;
+  --color-text-muted: #d6e7f5;
+  --color-text-subtle: #a8c8e3;
+  --color-heading: #ffffff;
+  --color-primary-soft: #eaf4fc;
+  --color-surface: rgba(255, 255, 255, 0.1);
+  --color-surface-elevated: rgba(255, 255, 255, 0.16);
+  --color-surface-hover: rgba(255, 255, 255, 0.22);
+  --color-border: rgba(255, 255, 255, 0.18);
+  --color-border-strong: rgba(255, 255, 255, 0.32);
+  --color-primary-tint: rgba(85, 169, 232, 0.25);
+  --color-success-bg: rgba(85, 169, 232, 0.18);
+  --color-success-text: #eaf4fc;
+  --color-success-border: rgba(85, 169, 232, 0.4);
 }
 
 .font-mono-numeric {
@@ -137,7 +169,7 @@ body {
 /* Primary & secondary buttons */
 .eco-btn-primary {
   background-color: var(--color-primary);
-  color: #052012;
+  color: #ffffff;
   font-weight: 600;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-active-glow);
@@ -187,7 +219,7 @@ body {
 
 /* Form inputs */
 .eco-input {
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -222,15 +254,11 @@ button:focus-visible {
   box-shadow: var(--shadow-focus-ring);
 }
 
-/* Active sidebar item restrained green illumination */
+/* Active sidebar item: Primary Blue pill */
 .eco-nav-active {
-  background: linear-gradient(
-    90deg,
-    rgba(32, 199, 105, 0.22) 0%,
-    rgba(20, 83, 45, 0.35) 100%
-  );
-  color: var(--color-text);
-  border: 1px solid rgba(32, 199, 105, 0.42);
+  background: var(--color-primary);
+  color: #ffffff;
+  border: 1px solid var(--color-primary);
   box-shadow: var(--shadow-active-glow);
 }
 

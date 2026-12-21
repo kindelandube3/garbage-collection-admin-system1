@@ -56,10 +56,10 @@ export default function LoginPage() {
       style={{ backgroundColor: "var(--color-bg)" }}
     >
       {/* Left Photographic Brand Panel */}
-      <section className="relative hidden overflow-hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <section className="eco-on-dark relative hidden overflow-hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Image
           src={BRAND_CONFIG.assets.loginScenePhoto}
-          alt="Clean tree-lined urban boulevard supported by EcoCollect operations"
+          alt="Clean tree-lined urban boulevard supported by KINVCFLOW operations"
           fill
           priority
           sizes="50vw"
@@ -69,13 +69,13 @@ export default function LoginPage() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(160deg, rgba(7,27,18,0.92) 0%, rgba(11,36,24,0.82) 55%, rgba(20,83,45,0.72) 100%)",
+              "linear-gradient(160deg, rgba(18,59,99,0.94) 0%, rgba(23,105,170,0.84) 55%, rgba(18,59,99,0.74) 100%)",
           }}
         />
 
         <div className="relative z-10">
           <Link href="/" className="inline-block rounded-lg">
-            <BrandLogo variant="full" showTagline />
+            <BrandLogo variant="full" showTagline tone="light" />
           </Link>
         </div>
 

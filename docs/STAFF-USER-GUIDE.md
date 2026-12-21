@@ -1,13 +1,13 @@
-# EcoCollect — Company Staff User Guide (Task T6)
+# KINVCFLOW — Company Staff User Guide (Task T6)
 
-*Cleaner Cities. Smarter Collections.*
+*Intelligent Services. Cleaner Communities.*
 
-Welcome to **EcoCollect**. This short guide explains how company staff use the platform for daily garbage collection operations, customer billing, payments, and WhatsApp notices.
+Welcome to **KINVCFLOW**. This short guide explains how company staff use the platform for daily garbage collection operations, customer billing, payments, and WhatsApp notices.
 
 ---
 
 ## 1. Signing In & Roles
-1. Open the EcoCollect homepage (`/`) and click **Staff Sign In** (`/login`).
+1. Open the KINVCFLOW homepage (`/`) and click **Staff Sign In** (`/login`).
 2. Enter your company email and password.
 3. Your sidebar automatically shows only the modules allowed for your role:
    - **Administrator:** Full access to all modules, settings, staff accounts, and the Audit Trail.

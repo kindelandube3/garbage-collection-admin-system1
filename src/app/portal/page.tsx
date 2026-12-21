@@ -84,8 +84,8 @@ export default function CustomerPortalPage() {
       setDescription("");
       setSuccess(
         submitType === "request"
-          ? "Your extra pickup request has been submitted to EcoCollect Operations."
-          : "Your service feedback has been logged with EcoCollect Support."
+          ? "Your extra pickup request has been submitted to KINVCFLOW Operations."
+          : "Your service feedback has been logged with KINVCFLOW Support."
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed");
@@ -96,10 +96,10 @@ export default function CustomerPortalPage() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "var(--color-bg)" }}>
-      <header className="border-b" style={{ backgroundColor: "var(--color-sidebar)", borderColor: "var(--color-border)" }}>
+      <header className="eco-sidebar border-b" style={{ backgroundColor: "var(--color-sidebar)", borderColor: "var(--color-border)" }}>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href="/">
-            <BrandLogo variant="compact" />
+            <BrandLogo variant="compact" tone="light" />
           </Link>
           <div className="flex items-center gap-3">
             <Link href="/" className="eco-btn-secondary px-3.5 py-2 text-xs">
@@ -115,7 +115,7 @@ export default function CustomerPortalPage() {
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
         <section className="eco-card p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--color-primary-soft)" }}>
-            EcoCollect Resident & Business Self-Service
+            KINVCFLOW Resident & Business Self-Service
           </p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
             Customer Service{" "}
@@ -210,7 +210,7 @@ export default function CustomerPortalPage() {
                     <textarea id="p-desc" rows={3} required value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe your pickup request or service issue..." className="eco-input w-full p-3 text-sm" />
                   </FormField>
                   <button type="submit" disabled={isSubmitting} className="eco-btn-primary px-4 py-2 text-xs">
-                    {isSubmitting ? "Submitting..." : "Submit to EcoCollect"}
+                    {isSubmitting ? "Submitting..." : "Submit to KINVCFLOW"}
                   </button>
                 </form>
               </section>

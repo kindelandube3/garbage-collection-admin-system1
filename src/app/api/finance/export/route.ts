@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="ecocollect-finance-report.csv"`,
+        "Content-Disposition": `attachment; filename="kinvcflow-finance-report.csv"`,
       },
     });
   } catch (error) {

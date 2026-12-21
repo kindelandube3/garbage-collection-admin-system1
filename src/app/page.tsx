@@ -14,7 +14,7 @@ export default function HomePage() {
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
-          backgroundColor: "rgba(7, 27, 18, 0.9)",
+          backgroundColor: "rgba(255, 255, 255, 0.92)",
           borderColor: "var(--color-border)",
         }}
       >
@@ -50,11 +50,11 @@ export default function HomePage() {
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-8 sm:px-6 sm:py-12">
         {/* Photographic Hero Section */}
-        <section className="eco-card eco-animate-enter relative overflow-hidden">
+        <section className="eco-card eco-on-dark eco-animate-enter relative overflow-hidden">
           <div className="relative min-h-[400px] p-6 sm:min-h-[450px] sm:p-12 lg:flex lg:items-center">
             <Image
               src={BRAND_CONFIG.assets.heroTruckPhoto}
-              alt="Modern green EcoCollect waste collection truck operating in a clean city"
+              alt="KINVCFLOW waste collection truck operating in a clean city"
               fill
               priority
               sizes="(max-width: 1200px) 100vw, 1152px"
@@ -64,7 +64,7 @@ export default function HomePage() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(95deg, rgba(7,27,18,0.96) 0%, rgba(11,36,24,0.88) 46%, rgba(7,27,18,0.34) 100%)",
+                  "linear-gradient(95deg, rgba(18,59,99,0.97) 0%, rgba(23,105,170,0.86) 46%, rgba(18,59,99,0.38) 100%)",
               }}
             />
 
@@ -85,7 +85,7 @@ export default function HomePage() {
               </span>
 
               <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-                Smarter Waste Management.{" "}
+                Intelligent Services.{" "}
                 <span
                   className="font-editorial-italic"
                   style={{ color: "var(--color-primary-soft)" }}
@@ -166,14 +166,14 @@ export default function HomePage() {
       </main>
 
       <footer
-        className="border-t"
+        className="eco-sidebar border-t"
         style={{
           backgroundColor: "var(--color-sidebar)",
           borderColor: "var(--color-border)",
         }}
       >
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 sm:flex-row sm:items-center sm:px-6">
-          <BrandLogo variant="compact" />
+          <BrandLogo variant="compact" tone="light" />
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
             {STRINGS.landing.footerNotice}
           </p>

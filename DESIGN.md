@@ -1,7 +1,8 @@
-# EcoCollect Design System Specification (`DESIGN.md`)
+# KINVCFLOW Design System Specification (`DESIGN.md`)
 
-**Brand:** EcoCollect — *Cleaner Cities. Smarter Collections.*  
-**Theme:** Dark Forest Enterprise SaaS  
+**Brand:** KINVCFLOW — *Intelligent Services. Cleaner Communities.*
+
+**Theme:** Modern Azure Enterprise SaaS
 **Target Tools:** Next.js 15 + Tailwind CSS 4 + Google Stitch Design Collaboration
 
 ---
@@ -10,25 +11,27 @@
 
 | Token | Hex / Value | Role |
 | --- | --- | --- |
-| `--color-bg` | `#071B12` | Primary application canvas |
-| `--color-sidebar` | `#0B2418` | Vertical navigation rail & table headers |
-| `--color-surface` | `#10291D` | Cards, panels, modals, tables |
-| `--color-surface-elevated` | `#163627` | Dropdowns, hover rows, secondary buttons |
-| `--color-surface-hover` | `#1B4230` | Active hover surface |
-| `--color-primary` | `#20C769` | Primary CTA buttons, active indicators |
-| `--color-primary-hover` | `#19B25C` | Primary CTA hover |
-| `--color-primary-deep` | `#14532D` | Subtle brand fills & photographic scrims |
-| `--color-primary-soft` | `#A7F3C4` | Positive trends, mono identifiers, italic accents |
-| `--color-text` | `#F5F7F5` | Primary headings & body copy |
-| `--color-text-muted` | `#A6B5AA` | Descriptions, metadata, table headers |
-| `--color-text-subtle` | `#7E9385` | Section eyebrows & placeholders |
-| `--color-border` | `#294536` | Card outlines & table dividers |
-| `--color-border-strong` | `#385D49` | Hover borders & elevated menus |
-| `--color-warning` | `#E9A23B` | Due-soon, part-paid, maintenance warnings |
-| `--color-danger` | `#EF6464` | Overdue, missed, failed, licence expiry alerts |
-| `--color-info` | `#60A5FA` | Scheduled notices & informational badges |
+| `--color-bg` | `#F3F6F9` | Primary application canvas (Cloud Grey) |
+| `--color-sidebar` | `#123B63` | Vertical navigation rail (Deep Azure) |
+| `--color-surface` | `#FFFFFF` | Cards, panels, modals, tables (Pure White) |
+| `--color-surface-elevated` | `#EAF4FC` | Dropdowns, selected rows, secondary buttons (Pale Azure) |
+| `--color-surface-hover` | `#DCEBF9` | Active hover surface |
+| `--color-primary` | `#1769AA` | Primary CTA buttons, links, active indicators |
+| `--color-primary-hover` | `#123B63` | Primary CTA hover (Deep Azure) |
+| `--color-primary-deep` | `#123B63` | Subtle brand fills & photographic scrims |
+| `--color-primary-soft` | `#1769AA` | Positive trends, mono identifiers, italic accents |
+| `--color-accent` | `#55A9E8` | Highlights & logo detail (Sky Blue) |
+| `--color-text` | `#34495E` | Primary body copy (Slate Text) |
+| `--color-text-muted` | `#5A6F82` | Descriptions, metadata, table headers |
+| `--color-text-subtle` | `#7A8FA3` | Section eyebrows & placeholders |
+| `--color-heading` | `#123B63` | Headings (Deep Azure) |
+| `--color-border` | `#D7E0E8` | Card outlines & table dividers (Border Grey) |
+| `--color-border-strong` | `#B9C9D6` | Hover borders & elevated menus |
+| `--color-warning` | `#B7791F` | Due-soon, part-paid, maintenance warnings |
+| `--color-danger` | `#C0392B` | Overdue, missed, failed, licence expiry alerts |
+| `--color-info` | `#1769AA` | Scheduled notices & informational badges |
 
-**Glow Discipline:** Reserve green glow (`--shadow-active-glow`) strictly for the active sidebar link, primary CTA buttons, and keyboard focus rings (`--shadow-focus-ring`).
+**Glow Discipline:** Reserve azure glow (`--shadow-active-glow`) strictly for the active sidebar link, primary CTA buttons, and keyboard focus rings (`--shadow-focus-ring`).
 
 ---
 
@@ -55,10 +58,10 @@
 
 ## 4. Core Component Styles (`src/components/ui/`)
 
-- **Cards (`.eco-card`):** `#10291D` background, `1px solid #294536`, `16px` radius (`rounded-2xl` / `--radius-lg`), subtle elevation shadow, optional `-2px` hover lift (`.eco-card-interactive`).
-- **Buttons:** Primary (`.eco-btn-primary`: `#20C769` fill, `#052012` dark ink text, `font-semibold`, subtle green glow) and Secondary (`.eco-btn-secondary`: `#163627` fill, `#294536` border, `#F5F7F5` text).
-- **Form Controls (`.eco-input`):** `#071B12` fill, `1px solid #294536`, `#20C769` focus border + `3px` emerald focus ring.
-- **Tables (`DataTable`):** `#0B2418` sticky header row, `11px` uppercase muted headers, `1px` row dividers, `#163627` row hover, skeleton pulse loading state, `EmptyState` fallback.
+- **Cards (`.eco-card`):** `#FFFFFF` background, `1px solid #D7E0E8`, `16px` radius (`rounded-2xl` / `--radius-lg`), subtle elevation shadow, optional `-2px` hover lift (`.eco-card-interactive`).
+- **Buttons:** Primary (`.eco-btn-primary`: `#1769AA` fill, white text, `font-semibold`, subtle azure glow, hover `#123B63`) and Secondary (`.eco-btn-secondary`: `#EAF4FC` fill, `#D7E0E8` border, `#34495E` text).
+- **Form Controls (`.eco-input`):** `#FFFFFF` fill, `1px solid #D7E0E8`, `#1769AA` focus border + `3px` azure focus ring.
+- **Tables (`DataTable`):** `#FFFFFF` sticky header row, `11px` uppercase muted headers, `1px` row dividers, `#EAF4FC` row hover, skeleton pulse loading state, `EmptyState` fallback.
 - **Status Badges (`StatusBadge`):** Pill radius, `14%` tinted background, `35%` semantic border, optional `6px` status dot (`success`, `warning`, `danger`, `info`, `neutral`).
 
 ---
@@ -66,4 +69,4 @@
 ## 5. Motion & Accessibility Standards
 
 - **Motion:** Restrained `150ms–360ms` cubic-bezier transitions (`ecoFadeUp` entrance, `.eco-link-underline` hover reveal). Full `@media (prefers-reduced-motion: reduce)` override disables all animations/transitions.
-- **Accessibility:** WCAG AA contrast on dark forest surfaces, semantic `<button>` / `<nav>` / `role="dialog"` / `role="alert"` landmarks, `Escape`-key dismissal on modals and dropdowns, explicit `aria-label` on icon-only controls, and verified **100/100 Lighthouse Accessibility**.
+- **Accessibility:** WCAG AA contrast on azure surfaces, semantic `<button>` / `<nav>` / `role="dialog"` / `role="alert"` landmarks, `Escape`-key dismissal on modals and dropdowns, explicit `aria-label` on icon-only controls, and verified **100/100 Lighthouse Accessibility**.

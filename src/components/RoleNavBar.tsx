@@ -267,11 +267,11 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
       >
         <Link
           href="/dashboard"
-          aria-label={compactMode ? "EcoCollect Dashboard" : undefined}
+          aria-label={compactMode ? "KINVCFLOW Dashboard" : undefined}
           className="rounded-lg"
           onClick={() => setMobileOpen(false)}
         >
-          <BrandLogo variant={compactMode ? "icon" : "compact"} />
+          <BrandLogo variant={compactMode ? "icon" : "compact"} tone="light" />
         </Link>
 
         <button
@@ -371,7 +371,7 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
                         <span
                           style={{
                             color: isActive
-                              ? "var(--color-primary)"
+                              ? "var(--color-text)"
                               : "var(--color-text-muted)",
                           }}
                         >
@@ -466,7 +466,7 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
     >
       {/* Desktop vertical sidebar */}
       <aside
-        className={`hidden shrink-0 border-r transition-all duration-200 lg:block ${
+        className={`eco-sidebar hidden shrink-0 border-r transition-all duration-200 lg:block ${
           isCollapsed ? "w-20" : "w-[264px]"
         }`}
         style={{
@@ -489,7 +489,7 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
             className="fixed inset-0 bg-black/65 backdrop-blur-[1px]"
           />
           <aside
-            className="relative z-10 h-full w-72 max-w-[85vw] border-r"
+            className="eco-sidebar relative z-10 h-full w-72 max-w-[85vw] border-r"
             style={{
               backgroundColor: "var(--color-sidebar)",
               borderColor: "var(--color-border)",
@@ -505,7 +505,7 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
         <header
           className="sticky top-0 z-30 border-b backdrop-blur-md print:hidden"
           style={{
-            backgroundColor: "rgba(11, 36, 24, 0.9)",
+            backgroundColor: "rgba(255, 255, 255, 0.92)",
             borderColor: "var(--color-border)",
           }}
         >

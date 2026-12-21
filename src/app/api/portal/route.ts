@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     }
     if (!customer) {
       return NextResponse.json(
-        { error: "No EcoCollect account found for that phone number." },
+        { error: "No KINVCFLOW account found for that phone number." },
         { status: 404 }
       );
     }

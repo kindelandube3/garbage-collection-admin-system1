@@ -88,11 +88,11 @@ export default function DashboardPage() {
     <RoleNavBar>
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         {/* Cinematic Operations Hero Banner */}
-        <section className="eco-card eco-animate-enter relative overflow-hidden">
+        <section className="eco-card eco-on-dark eco-animate-enter relative overflow-hidden">
           <div className="relative min-h-[200px] p-6 sm:p-8">
             <Image
               src={BRAND_CONFIG.assets.heroTruckPhoto}
-              alt="EcoCollect waste collection truck"
+              alt="KINVCFLOW waste collection truck"
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1280px"
@@ -102,13 +102,13 @@ export default function DashboardPage() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(95deg, rgba(7,27,18,0.96) 0%, rgba(11,36,24,0.88) 52%, rgba(7,27,18,0.38) 100%)",
+                  "linear-gradient(95deg, rgba(18,59,99,0.97) 0%, rgba(23,105,170,0.86) 52%, rgba(18,59,99,0.4) 100%)",
               }}
             />
             <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="max-w-2xl">
                 <StatusBadge
-                  label={`${data?.company.name || "EcoCollect"} · ${data?.billingMonth || "Current Month"}`}
+                  label={`${data?.company.name || "KINVCFLOW"} · ${data?.billingMonth || "Current Month"}`}
                   tone="success"
                   withDot
                 />

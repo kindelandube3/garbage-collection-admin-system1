@@ -1,6 +1,6 @@
-# EcoCollect — Garbage Collection Admin System
+# KINVCFLOW — Garbage Collection Admin System
 
-*Cleaner Cities. Smarter Collections.*
+*Intelligent Services. Cleaner Communities.*
 
 An enterprise Next.js 15 + Supabase PostgreSQL web platform for garbage collection companies to manage customers by operating area, run monthly ZMW billing, record payments, dispatch fleets and drivers, track waste disposal, and send WhatsApp notifications.
 
@@ -17,7 +17,7 @@ An enterprise Next.js 15 + Supabase PostgreSQL web platform for garbage collecti
 | Layer | Technology | Why We Chose It |
 | --- | --- | --- |
 | **Framework** | Next.js 15 (App Router) + React 19 + TypeScript | Unified full-stack web app with server-side Route Handlers (`/api/*`) and Edge middleware |
-| **Styling & Brand** | Tailwind CSS 4 + CSS custom properties (`src/app/globals.css`, `src/lib/theme.ts`) | Centralized Dark Forest tokens (`#071B12`, `#0B2418`, `#10291D`, `#20C769`), `Inter`, `JetBrains Mono`, and `Instrument Serif` |
+| **Styling & Brand** | Tailwind CSS 4 + CSS custom properties (`src/app/globals.css`, `src/lib/theme.ts`) | Centralized Modern Azure tokens (`#123B63`, `#1769AA`, `#55A9E8`, `#EAF4FC`), `Inter`, `JetBrains Mono`, and `Instrument Serif` |
 | **Database** | Supabase PostgreSQL (`supabase/migrations/`) | Relational integrity across 19 tables with Row Level Security (RLS) enabled |
 | **Architecture** | `UI → API Route → Service → Repository → Supabase` | Clean separation of concerns; UI never queries Supabase or WhatsApp directly |
 | **Authentication & RBAC** | `scrypt` password hashing + HMAC-SHA256 HTTP-only cookie (`gc_admin_session`) + `requireApiSession()` | Server-verified `companyId` and 6 staff roles (`admin`, `finance`, `operations`, `supervisor`, `support`, `fleet_manager`) |
@@ -59,7 +59,7 @@ cp .env.example .env.local
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_APP_NAME` | Yes | Display name (`EcoCollect`) |
+| `NEXT_PUBLIC_APP_NAME` | Yes | Display name (`KINVCFLOW`) |
 | `SUPABASE_URL` | Yes | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only Supabase key (never exposed to browser) |
 | `AUTH_SECRET` | Yes | 32+ character secret for signing HTTP-only session cookies |

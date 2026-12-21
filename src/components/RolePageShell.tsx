@@ -16,21 +16,21 @@ export function RolePageShell({
   return (
     <RoleNavBar>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <section className="eco-card eco-animate-enter relative overflow-hidden">
+        <section className="eco-card eco-on-dark eco-animate-enter relative overflow-hidden">
           <div className="relative min-h-[210px] p-6 sm:p-8">
             <Image
               src={BRAND_CONFIG.assets.heroTruckPhoto}
-              alt="EcoCollect waste collection operations"
+              alt="KINVCFLOW waste collection operations"
               fill
               priority
               sizes="(max-width: 1200px) 100vw, 1152px"
-              className="object-cover object-right opacity-45"
+              className="object-cover object-right opacity-55"
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(95deg, rgba(7,27,18,0.96) 0%, rgba(11,36,24,0.88) 52%, rgba(7,27,18,0.45) 100%)",
+                  "linear-gradient(95deg, rgba(18,59,99,0.97) 0%, rgba(23,105,170,0.86) 52%, rgba(18,59,99,0.42) 100%)",
               }}
             />
 

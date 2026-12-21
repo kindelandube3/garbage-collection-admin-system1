@@ -77,7 +77,7 @@ export async function getDashboardSummary(
   ).length;
 
   return {
-    company: company || { id: companyId, name: "EcoCollect", currency: "ZMW" },
+    company: company || { id: companyId, name: "KINVCFLOW", currency: "ZMW" },
     billingMonth: currentMonth,
     kpis: {
       activeCustomers: activeCustomersRes.total,

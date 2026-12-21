@@ -121,7 +121,7 @@ export default function BrandPreviewPage() {
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
-          backgroundColor: "rgba(7, 27, 18, 0.9)",
+          backgroundColor: "rgba(255, 255, 255, 0.92)",
           borderColor: "var(--color-border)",
         }}
       >
@@ -169,7 +169,7 @@ export default function BrandPreviewPage() {
                 className="text-xs font-semibold uppercase tracking-wider"
                 style={{ color: "var(--color-text-muted)" }}
               >
-                Full Wordmark · Dark Surface
+                Full Wordmark · Light Surface
               </p>
               <BrandLogo variant="full" showTagline />
             </div>
@@ -189,13 +189,13 @@ export default function BrandPreviewPage() {
 
             <div
               className="flex flex-col justify-between gap-6 rounded-2xl border p-6"
-              style={{ backgroundColor: "#F5F7F5", borderColor: "#CBD5E1" }}
+              style={{ backgroundColor: "#123B63", borderColor: "#1769AA" }}
             >
               <p
                 className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "#365342" }}
+                style={{ color: "#EAF4FC" }}
               >
-                Full Wordmark · Light Surface
+                Full Wordmark · Dark Surface
               </p>
               <BrandLogo variant="full" tone="light" showTagline />
             </div>
@@ -204,7 +204,7 @@ export default function BrandPreviewPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-bold tracking-tight">
-            2. Dark Forest Colour Palette
+            2. Modern Azure Colour Palette
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {BRAND_SWATCHES.map((swatch) => (
@@ -589,13 +589,13 @@ export default function BrandPreviewPage() {
           <div className="eco-card overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-12">
               <div
-                className="border-b p-4 md:col-span-3 md:border-b-0 md:border-r"
+                className="eco-sidebar border-b p-4 md:col-span-3 md:border-b-0 md:border-r"
                 style={{
                   backgroundColor: "var(--color-sidebar)",
                   borderColor: "var(--color-border)",
                 }}
               >
-                <BrandLogo variant="compact" />
+                <BrandLogo variant="compact" tone="light" />
                 <ul className="mt-5 space-y-1.5 text-xs font-medium">
                   <li className="eco-nav-active rounded-lg px-3 py-2">
                     Dashboard
@@ -625,7 +625,7 @@ export default function BrandPreviewPage() {
                 <div
                   className="flex items-center justify-between border-b px-4 py-3"
                   style={{
-                    backgroundColor: "rgba(11, 36, 24, 0.7)",
+                    backgroundColor: "rgba(255, 255, 255, 0.9)",
                     borderColor: "var(--color-border)",
                   }}
                 >
@@ -645,12 +645,12 @@ export default function BrandPreviewPage() {
 
                 <div className="p-4 sm:p-6">
                   <div
-                    className="relative min-h-[200px] overflow-hidden rounded-xl border p-6"
+                    className="eco-on-dark relative min-h-[200px] overflow-hidden rounded-xl border p-6"
                     style={{ borderColor: "var(--color-border)" }}
                   >
                     <Image
                       src={BRAND_CONFIG.assets.heroTruckPhoto}
-                      alt="EcoCollect hero banner specimen with modern green waste collection truck"
+                      alt="KINVCFLOW hero banner specimen with waste collection truck"
                       fill
                       sizes="(max-width: 1024px) 100vw, 760px"
                       className="object-cover object-right"
@@ -659,7 +659,7 @@ export default function BrandPreviewPage() {
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(95deg, rgba(7,27,18,0.95) 0%, rgba(11,36,24,0.84) 50%, rgba(7,27,18,0.28) 100%)",
+                          "linear-gradient(95deg, rgba(18,59,99,0.96) 0%, rgba(23,105,170,0.84) 50%, rgba(18,59,99,0.32) 100%)",
                       }}
                     />
                     <div className="relative z-10 max-w-md space-y-2.5">
@@ -677,7 +677,7 @@ export default function BrandPreviewPage() {
                         style={{ color: "var(--color-text-muted)" }}
                       >
                         Cinematic commercial truck photography paired with a
-                        deep forest overlay for crisp left-aligned legibility.
+                        deep azure overlay for crisp left-aligned legibility.
                       </p>
                     </div>
                   </div>

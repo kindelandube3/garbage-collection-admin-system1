@@ -560,7 +560,7 @@ export default function CustomersPage() {
                   type="checkbox"
                   checked={formActive}
                   onChange={(e) => setFormActive(e.target.checked)}
-                  className="h-4 w-4 accent-[#20C769]"
+                  className="h-4 w-4 accent-[#1769AA]"
                 />
                 <span>Active account (included in monthly bill runs)</span>
               </label>
