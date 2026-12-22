@@ -15,7 +15,7 @@ export const STRINGS = {
     heroEyebrow: "Enterprise Waste Management Platform",
     heroHeadline: "Smarter Waste Management. Cleaner Communities.",
     heroDescription:
-      "KINVCFLOW brings collection scheduling, fleet & driver dispatch, customer billing, disposal reconciliation, and resident service requests together in one unified operations platform.",
+      "invcflow brings collection scheduling, fleet & driver dispatch, customer billing, disposal reconciliation, and resident service requests together in one unified operations platform.",
     pillarsTitle: "Built for Municipalities & Commercial Waste Operators",
     pillarsSubtitle:
       "Every department works from the same live operational and financial ledger.",
@@ -42,7 +42,7 @@ export const STRINGS = {
       },
     ],
     footerNotice:
-      "© 2026 KINVCFLOW Waste Operations Platform. All rights reserved.",
+      "© 2026 invcflow Waste Operations Platform. All rights reserved.",
   },
   healthCard: {
     title: "Platform Status",
@@ -57,8 +57,8 @@ export const STRINGS = {
   auth: {
     loginTitle: "Staff Sign In",
     loginSubtitle:
-      "Sign in with your KINVCFLOW work account to access your authorised operational workspaces.",
-    loginVisualBadge: "KINVCFLOW Operations",
+      "Sign in with your invcflow work account to access your authorised operational workspaces.",
+    loginVisualBadge: "invcflow Operations",
     loginVisualHeading: "Cleaner Cities. Smarter Collections.",
     loginVisualBody:
       "Coordinate collection routes, manage fleet availability, reconcile disposal weights, and oversee customer billing from one platform.",
@@ -138,7 +138,7 @@ export const STRINGS = {
     admin: { title: "Staff & Permissions", description: "" },
   },
   brandPreview: {
-    title: "KINVCFLOW Design System",
+    title: "invcflow Design System",
     subtitle: "Internal brand and component reference.",
     syntheticBadge: "Internal Reference",
   },

@@ -54,7 +54,7 @@ export default function HomePage() {
           <div className="relative min-h-[400px] p-6 sm:min-h-[450px] sm:p-12 lg:flex lg:items-center">
             <Image
               src={BRAND_CONFIG.assets.heroTruckPhoto}
-              alt="KINVCFLOW waste collection truck operating in a clean city"
+              alt="invcflow waste collection truck operating in a clean city"
               fill
               priority
               sizes="(max-width: 1200px) 100vw, 1152px"
@@ -64,7 +64,7 @@ export default function HomePage() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(95deg, rgba(18,59,99,0.97) 0%, rgba(23,105,170,0.86) 46%, rgba(18,59,99,0.38) 100%)",
+                  "linear-gradient(95deg, rgba(18,59,80,0.97) 0%, rgba(8,126,139,0.86) 46%, rgba(18,59,80,0.38) 100%)",
               }}
             />
 
@@ -85,7 +85,7 @@ export default function HomePage() {
               </span>
 
               <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-                Intelligent Services.{" "}
+                Smarter Waste Management.{" "}
                 <span
                   className="font-editorial-italic"
                   style={{ color: "var(--color-primary-soft)" }}

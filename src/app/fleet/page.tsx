@@ -282,7 +282,7 @@ export default function FleetPage() {
               <input id="m-cost" type="number" min="0" step="0.01" value={maintCost} onChange={(e) => setMaintCost(e.target.value)} className="eco-input font-mono-numeric w-full px-3 py-2.5 text-sm" />
             </FormField>
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={setUnderMaint} onChange={(e) => setSetUnderMaint(e.target.checked)} className="h-4 w-4 accent-[#1769AA]" />
+              <input type="checkbox" checked={setUnderMaint} onChange={(e) => setSetUnderMaint(e.target.checked)} className="h-4 w-4 accent-[#087E8B]" />
               <span>Mark truck as Under Maintenance (prevents dispatch)</span>
             </label>
           </form>

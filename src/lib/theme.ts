@@ -1,9 +1,9 @@
 export const BRAND_CONFIG = {
-  name: "KINVCFLOW",
-  namePrefix: "KINV",
-  nameAccent: "CFLOW",
-  adminTitle: "KINVCFLOW Admin",
-  tagline: "Intelligent Services. Cleaner Communities.",
+  name: "invcflow",
+  namePrefix: "invc",
+  nameAccent: "flow",
+  adminTitle: "invcflow Admin",
+  tagline: "Smarter Waste Management. Cleaner Communities.",
   assets: {
     logoSvg: "/brand/logo.svg",
     logoOnDarkSvg: "/brand/logo-on-dark.svg",
@@ -16,26 +16,26 @@ export const BRAND_CONFIG = {
 
 export const THEME_TOKENS = {
   colors: {
-    // Modern Azure palette
-    bgMain: "#F3F6F9", // Cloud Grey
-    bgSidebar: "#123B63", // Deep Azure
-    surfacePrimary: "#FFFFFF", // Pure White
-    surfaceElevated: "#EAF4FC", // Pale Azure
-    surfaceHover: "#DCEBF9",
-    primary: "#1769AA", // Primary Blue
-    primaryHover: "#123B63", // Deep Azure
-    primaryDeep: "#123B63",
-    primarySoft: "#55A9E8", // Sky Blue
-    accent: "#55A9E8",
-    textMain: "#34495E", // Slate Text
-    textSecondary: "#5A6F82",
-    textMuted: "#7A8FA3",
-    heading: "#123B63",
-    border: "#D7E0E8", // Border Grey
-    borderStrong: "#B9C9D6",
+    // Ocean Environmental palette
+    bgMain: "#F4F1E8", // Natural Sand
+    bgSidebar: "#123B50", // Deep Ocean
+    surfacePrimary: "#FFFFFF", // White
+    surfaceElevated: "#D9EEF0", // Mist
+    surfaceHover: "#C9E6E9",
+    primary: "#087E8B", // Ocean Teal
+    primaryHover: "#123B50", // Deep Ocean
+    primaryDeep: "#123B50",
+    primarySoft: "#42B7C5", // Aqua Blue
+    accent: "#42B7C5",
+    textMain: "#26343B", // Charcoal
+    textSecondary: "#4F6068",
+    textMuted: "#6E7F87",
+    heading: "#123B50",
+    border: "#DCE5E8", // Border Grey
+    borderStrong: "#C2D2D6",
     warning: "#B7791F",
     error: "#C0392B",
-    info: "#1769AA",
+    info: "#087E8B",
   },
   typography: {
     sans: "var(--font-inter), Inter, system-ui, -apple-system, sans-serif",
@@ -49,11 +49,11 @@ export const THEME_TOKENS = {
     full: "9999px",
   },
   shadows: {
-    card: "0 10px 30px -12px rgba(18, 59, 99, 0.16)",
-    elevated: "0 18px 40px -16px rgba(18, 59, 99, 0.24)",
+    card: "0 10px 30px -12px rgba(18, 59, 80, 0.16)",
+    elevated: "0 18px 40px -16px rgba(18, 59, 80, 0.24)",
     activeGlow:
-      "0 0 0 1px rgba(23, 105, 170, 0.3), 0 8px 24px -6px rgba(23, 105, 170, 0.22)",
-    focusRing: "0 0 0 3px rgba(23, 105, 170, 0.25)",
+      "0 0 0 1px rgba(8, 126, 139, 0.3), 0 8px 24px -6px rgba(8, 126, 139, 0.22)",
+    focusRing: "0 0 0 3px rgba(8, 126, 139, 0.25)",
   },
   transitions: {
     fast: "150ms cubic-bezier(0.2, 0.8, 0.2, 1)",
@@ -64,51 +64,51 @@ export const THEME_TOKENS = {
 
 export const BRAND_SWATCHES = [
   {
-    name: "Deep Azure",
+    name: "Deep Ocean",
     token: "--color-sidebar",
     hex: THEME_TOKENS.colors.bgSidebar,
     usage: "Sidebar, headings & button hover",
   },
   {
-    name: "Primary Blue",
+    name: "Ocean Teal",
     token: "--color-primary",
     hex: THEME_TOKENS.colors.primary,
     usage: "Primary actions, links & active nav",
   },
   {
-    name: "Sky Blue",
+    name: "Aqua Blue",
     token: "--color-accent",
     hex: THEME_TOKENS.colors.accent,
     usage: "Highlights, accents & logo detail",
   },
   {
-    name: "Pale Azure",
+    name: "Mist",
     token: "--color-surface-elevated",
     hex: THEME_TOKENS.colors.surfaceElevated,
     usage: "Selected rows, secondary buttons & dropdowns",
   },
   {
-    name: "Cloud Grey",
+    name: "Natural Sand",
     token: "--color-bg",
     hex: THEME_TOKENS.colors.bgMain,
     usage: "Main page background",
   },
   {
-    name: "Pure White",
+    name: "White",
     token: "--color-surface",
     hex: THEME_TOKENS.colors.surfacePrimary,
     usage: "Cards, tables & panels",
+  },
+  {
+    name: "Charcoal",
+    token: "--color-text",
+    hex: THEME_TOKENS.colors.textMain,
+    usage: "Body text & labels",
   },
   {
     name: "Border Grey",
     token: "--color-border",
     hex: THEME_TOKENS.colors.border,
     usage: "Card outlines & table dividers",
-  },
-  {
-    name: "Slate Text",
-    token: "--color-text",
-    hex: THEME_TOKENS.colors.textMain,
-    usage: "Body text & labels",
   },
 ] as const;

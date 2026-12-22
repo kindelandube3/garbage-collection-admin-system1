@@ -20,7 +20,7 @@ export function RolePageShell({
           <div className="relative min-h-[210px] p-6 sm:p-8">
             <Image
               src={BRAND_CONFIG.assets.heroTruckPhoto}
-              alt="KINVCFLOW waste collection operations"
+              alt="invcflow waste collection operations"
               fill
               priority
               sizes="(max-width: 1200px) 100vw, 1152px"
@@ -30,7 +30,7 @@ export function RolePageShell({
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(95deg, rgba(18,59,99,0.97) 0%, rgba(23,105,170,0.86) 52%, rgba(18,59,99,0.42) 100%)",
+                  "linear-gradient(95deg, rgba(18,59,80,0.97) 0%, rgba(8,126,139,0.86) 52%, rgba(18,59,80,0.42) 100%)",
               }}
             />
 

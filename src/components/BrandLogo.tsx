@@ -4,7 +4,7 @@ interface BrandLogoProps {
   variant?: "full" | "compact" | "icon";
   /**
    * "dark" = dark wordmark for light surfaces (default).
-   * "light" = light wordmark for dark surfaces (Deep Azure sidebar / photo panels).
+   * "light" = light wordmark for dark surfaces (Deep Ocean sidebar / photo panels).
    */
   tone?: "dark" | "light";
   showTagline?: boolean;
@@ -18,13 +18,11 @@ export function BrandLogo({
   className = "",
 }: BrandLogoProps) {
   const isDarkSurface = tone === "light";
-  const boxFill = isDarkSurface ? "rgba(255, 255, 255, 0.1)" : "#123B63";
-  const boxStroke = isDarkSurface
-    ? "rgba(255, 255, 255, 0.28)"
-    : "#1769AA";
-  const primaryText = isDarkSurface ? "#FFFFFF" : "#123B63";
-  const mutedText = isDarkSurface ? "#C9DEF2" : "#5A6F82";
-  const accentText = isDarkSurface ? "#55A9E8" : "#1769AA";
+  const boxFill = isDarkSurface ? "rgba(255, 255, 255, 0.1)" : "#123B50";
+  const boxStroke = isDarkSurface ? "rgba(255, 255, 255, 0.28)" : "#087E8B";
+  const primaryText = isDarkSurface ? "#FFFFFF" : "#123B50";
+  const mutedText = isDarkSurface ? "#CFE7EA" : "#4F6068";
+  const accentText = isDarkSurface ? "#42B7C5" : "#087E8B";
   const markSize = variant === "compact" ? 34 : variant === "icon" ? 40 : 42;
 
   return (
@@ -48,32 +46,32 @@ export function BrandLogo({
           stroke={boxStroke}
           strokeWidth="1.6"
         />
-        {/* Continuous circular flow orbit */}
-        <circle
-          cx="24"
-          cy="24"
-          r="16.5"
-          stroke="#55A9E8"
-          strokeOpacity="0.55"
-          strokeWidth="1.3"
-          strokeDasharray="3.2 5.2"
-        />
-        {/* Geometric K monogram */}
+        {/* Collection-cycle orbit: two flowing arcs */}
         <path
-          d="M17.5 12.5v23"
+          d="M34.6 13.4A15 15 0 0 1 13.4 34.6"
+          stroke="#42B7C5"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M13.4 13.4A15 15 0 0 1 34.6 13.4"
+          stroke="#D9EEF0"
+          strokeOpacity="0.8"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        {/* Integrated leaf: growth + flow */}
+        <path
+          d="M24 11C31.5 17.5 31.5 26.5 24 35C16.5 26.5 16.5 17.5 24 11Z"
+          fill="#42B7C5"
+        />
+        <path
+          d="M24 14.5C24 21 24 27 24 32"
           stroke="#FFFFFF"
-          strokeWidth="4.6"
+          strokeOpacity="0.9"
+          strokeWidth="1.3"
           strokeLinecap="round"
         />
-        <path
-          d="M31.5 12.5 20.8 24l10.7 11.5"
-          stroke="#55A9E8"
-          strokeWidth="4.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Orbit node */}
-        <circle cx="35" cy="15.5" r="2" fill="#55A9E8" />
       </svg>
 
       {variant !== "icon" && (

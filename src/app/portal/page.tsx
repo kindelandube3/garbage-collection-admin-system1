@@ -84,8 +84,8 @@ export default function CustomerPortalPage() {
       setDescription("");
       setSuccess(
         submitType === "request"
-          ? "Your extra pickup request has been submitted to KINVCFLOW Operations."
-          : "Your service feedback has been logged with KINVCFLOW Support."
+          ? "Your extra pickup request has been submitted to invcflow Operations."
+          : "Your service feedback has been logged with invcflow Support."
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed");
@@ -115,7 +115,7 @@ export default function CustomerPortalPage() {
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
         <section className="eco-card p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--color-primary-soft)" }}>
-            KINVCFLOW Resident & Business Self-Service
+            invcflow Resident & Business Self-Service
           </p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
             Customer Service{" "}
@@ -210,7 +210,7 @@ export default function CustomerPortalPage() {
                     <textarea id="p-desc" rows={3} required value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe your pickup request or service issue..." className="eco-input w-full p-3 text-sm" />
                   </FormField>
                   <button type="submit" disabled={isSubmitting} className="eco-btn-primary px-4 py-2 text-xs">
-                    {isSubmitting ? "Submitting..." : "Submit to KINVCFLOW"}
+                    {isSubmitting ? "Submitting..." : "Submit to invcflow"}
                   </button>
                 </form>
               </section>

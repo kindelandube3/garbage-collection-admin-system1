@@ -280,7 +280,7 @@ export default function PlansPage() {
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 accent-[#1769AA]"
+                className="h-4 w-4 accent-[#087E8B]"
               />
               <span>Plan is active for new customer assignments</span>
             </label>

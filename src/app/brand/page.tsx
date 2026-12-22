@@ -189,11 +189,11 @@ export default function BrandPreviewPage() {
 
             <div
               className="flex flex-col justify-between gap-6 rounded-2xl border p-6"
-              style={{ backgroundColor: "#123B63", borderColor: "#1769AA" }}
+              style={{ backgroundColor: "#123B50", borderColor: "#087E8B" }}
             >
               <p
                 className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "#EAF4FC" }}
+                style={{ color: "#D9EEF0" }}
               >
                 Full Wordmark · Dark Surface
               </p>
@@ -204,7 +204,7 @@ export default function BrandPreviewPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-bold tracking-tight">
-            2. Modern Azure Colour Palette
+            2. Ocean Environmental Colour Palette
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {BRAND_SWATCHES.map((swatch) => (
@@ -650,7 +650,7 @@ export default function BrandPreviewPage() {
                   >
                     <Image
                       src={BRAND_CONFIG.assets.heroTruckPhoto}
-                      alt="KINVCFLOW hero banner specimen with waste collection truck"
+                      alt="invcflow hero banner specimen with waste collection truck"
                       fill
                       sizes="(max-width: 1024px) 100vw, 760px"
                       className="object-cover object-right"
@@ -659,7 +659,7 @@ export default function BrandPreviewPage() {
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(95deg, rgba(18,59,99,0.96) 0%, rgba(23,105,170,0.84) 50%, rgba(18,59,99,0.32) 100%)",
+                          "linear-gradient(95deg, rgba(18,59,80,0.96) 0%, rgba(8,126,139,0.84) 50%, rgba(18,59,80,0.32) 100%)",
                       }}
                     />
                     <div className="relative z-10 max-w-md space-y-2.5">

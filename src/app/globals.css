@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
-/* KINVCFLOW Admin Design System — Modern Azure */
+/* invcflow Admin Design System — Ocean Environmental */
 :root {
   /* Core surfaces */
-  --color-bg: #f3f6f9; /* Cloud Grey */
-  --color-sidebar: #123b63; /* Deep Azure */
-  --color-surface: #ffffff; /* Pure White */
-  --color-surface-elevated: #eaf4fc; /* Pale Azure */
-  --color-surface-hover: #dcebf9;
+  --color-bg: #f4f1e8; /* Natural Sand */
+  --color-sidebar: #123b50; /* Deep Ocean */
+  --color-surface: #ffffff; /* White */
+  --color-surface-elevated: #d9eef0; /* Mist */
+  --color-surface-hover: #c9e6e9;
 
-  /* Brand blues */
-  --color-primary: #1769aa; /* Primary Blue */
-  --color-primary-hover: #123b63; /* Deep Azure */
-  --color-primary-deep: #123b63;
-  --color-primary-soft: #1769aa;
-  --color-primary-tint: rgba(23, 105, 170, 0.1);
-  --color-accent: #55a9e8; /* Sky Blue */
-  --color-heading: #123b63; /* Deep Azure */
+  /* Brand ocean tones */
+  --color-primary: #087e8b; /* Ocean Teal */
+  --color-primary-hover: #123b50; /* Deep Ocean */
+  --color-primary-deep: #123b50;
+  --color-primary-soft: #087e8b;
+  --color-primary-tint: rgba(8, 126, 139, 0.1);
+  --color-accent: #42b7c5; /* Aqua Blue */
+  --color-heading: #123b50; /* Deep Ocean */
 
   /* Typography */
-  --color-text: #34495e; /* Slate Text */
-  --color-text-muted: #5a6f82;
-  --color-text-subtle: #7a8fa3;
+  --color-text: #26343b; /* Charcoal */
+  --color-text-muted: #4f6068;
+  --color-text-subtle: #6e7f87;
 
   /* Borders */
-  --color-border: #d7e0e8; /* Border Grey */
-  --color-border-strong: #b9c9d6;
+  --color-border: #dce5e8; /* Border Grey */
+  --color-border-strong: #c2d2d6;
 
-  /* Semantic status colours */
-  --color-success: #1e8e5a;
-  --color-success-bg: rgba(30, 142, 90, 0.1);
-  --color-success-text: #157347;
-  --color-success-border: rgba(30, 142, 90, 0.3);
+  /* Semantic status colours (no green) */
+  --color-success: #087e8b;
+  --color-success-bg: rgba(8, 126, 139, 0.1);
+  --color-success-text: #0a6670;
+  --color-success-border: rgba(8, 126, 139, 0.3);
 
   --color-warning: #b7791f;
   --color-warning-bg: rgba(183, 121, 31, 0.12);
@@ -43,10 +43,10 @@
   --color-danger-text: #a02a1e;
   --color-danger-border: rgba(192, 57, 43, 0.28);
 
-  --color-info: #1769aa;
-  --color-info-bg: rgba(23, 105, 170, 0.1);
-  --color-info-text: #1769aa;
-  --color-info-border: rgba(23, 105, 170, 0.28);
+  --color-info: #087e8b;
+  --color-info-bg: rgba(8, 126, 139, 0.08);
+  --color-info-text: #0a6670;
+  --color-info-border: rgba(8, 126, 139, 0.28);
 
   /* Radii */
   --radius-sm: 0.5rem;
@@ -55,11 +55,11 @@
   --radius-xl: 1.25rem;
 
   /* Shadows & restrained glow */
-  --shadow-card: 0 10px 30px -12px rgba(18, 59, 99, 0.16);
-  --shadow-elevated: 0 18px 40px -16px rgba(18, 59, 99, 0.24);
-  --shadow-active-glow: 0 0 0 1px rgba(23, 105, 170, 0.3),
-    0 8px 24px -6px rgba(23, 105, 170, 0.22);
-  --shadow-focus-ring: 0 0 0 3px rgba(23, 105, 170, 0.25);
+  --shadow-card: 0 10px 30px -12px rgba(18, 59, 80, 0.16);
+  --shadow-elevated: 0 18px 40px -16px rgba(18, 59, 80, 0.24);
+  --shadow-active-glow: 0 0 0 1px rgba(8, 126, 139, 0.3),
+    0 8px 24px -6px rgba(8, 126, 139, 0.22);
+  --shadow-focus-ring: 0 0 0 3px rgba(8, 126, 139, 0.25);
 
   /* Motion */
   --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -95,19 +95,19 @@ h6 {
 .eco-on-dark {
   color: #ffffff;
   --color-text: #ffffff;
-  --color-text-muted: #d6e7f5;
-  --color-text-subtle: #a8c8e3;
+  --color-text-muted: #cfe7ea;
+  --color-text-subtle: #9fc4cb;
   --color-heading: #ffffff;
-  --color-primary-soft: #eaf4fc;
+  --color-primary-soft: #d9eef0;
   --color-surface: rgba(255, 255, 255, 0.1);
   --color-surface-elevated: rgba(255, 255, 255, 0.16);
   --color-surface-hover: rgba(255, 255, 255, 0.22);
   --color-border: rgba(255, 255, 255, 0.18);
   --color-border-strong: rgba(255, 255, 255, 0.32);
-  --color-primary-tint: rgba(85, 169, 232, 0.25);
-  --color-success-bg: rgba(85, 169, 232, 0.18);
-  --color-success-text: #eaf4fc;
-  --color-success-border: rgba(85, 169, 232, 0.4);
+  --color-primary-tint: rgba(66, 183, 197, 0.25);
+  --color-success-bg: rgba(66, 183, 197, 0.18);
+  --color-success-text: #d9eef0;
+  --color-success-border: rgba(66, 183, 197, 0.4);
 }
 
 .font-mono-numeric {
@@ -254,7 +254,7 @@ button:focus-visible {
   box-shadow: var(--shadow-focus-ring);
 }
 
-/* Active sidebar item: Primary Blue pill */
+/* Active sidebar item: Ocean Teal pill */
 .eco-nav-active {
   background: var(--color-primary);
   color: #ffffff;

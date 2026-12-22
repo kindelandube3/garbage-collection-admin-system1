@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 56" fill="none" role="img" aria-label="KINVCFLOW logo">
-  <!-- KINVCFLOW mark: geometric K inside a continuous circular flow -->
-  <rect x="4" y="6" width="44" height="44" rx="12" fill="#123B63" stroke="#1769AA" stroke-width="1.6" />
-  <circle cx="26" cy="28" r="16.5" stroke="#55A9E8" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="3.2 5.2" />
-  <path d="M19.5 16.5v23" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" />
-  <path d="M33.5 16.5 22.8 28l10.7 11.5" stroke="#55A9E8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="37" cy="19.5" r="2" fill="#55A9E8" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 56" fill="none" role="img" aria-label="invcflow logo">
+  <!-- invcflow mark: integrated leaf inside a continuous collection-cycle orbit -->
+  <rect x="4" y="6" width="44" height="44" rx="12" fill="#123B50" stroke="#087E8B" stroke-width="1.6" />
+  <path d="M36.6 17.4A15 15 0 0 1 15.4 38.6" stroke="#42B7C5" stroke-width="2" stroke-linecap="round" />
+  <path d="M15.4 17.4A15 15 0 0 1 36.6 17.4" stroke="#D9EEF0" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M26 15C33.5 21.5 33.5 30.5 26 39C18.5 30.5 18.5 21.5 26 15Z" fill="#42B7C5" />
+  <path d="M26 18.5C26 25 26 31 26 36" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.3" stroke-linecap="round" />
   <!-- Wordmark -->
-  <text x="60" y="30" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="23" font-weight="700" letter-spacing="0.01em" fill="#123B63">KINV<tspan fill="#1769AA">CFLOW</tspan></text>
-  <text x="60" y="45" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="8.5" font-weight="500" letter-spacing="0.08em" fill="#5A6F82">INTELLIGENT SERVICES. CLEANER COMMUNITIES.</text>
+  <text x="60" y="30" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="23" font-weight="700" letter-spacing="0.01em" fill="#123B50">invc<tspan fill="#087E8B">flow</tspan></text>
+  <text x="60" y="45" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="8.5" font-weight="500" letter-spacing="0.08em" fill="#4F6068">SMARTER WASTE MANAGEMENT. CLEANER COMMUNITIES.</text>
 </svg>

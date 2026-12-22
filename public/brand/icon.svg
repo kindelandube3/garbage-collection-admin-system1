@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="KINVCFLOW app icon">
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#123B63" />
-  <circle cx="32" cy="32" r="22" stroke="#55A9E8" stroke-opacity="0.5" stroke-width="1.8" stroke-dasharray="4 7" />
-  <path d="M23 17v30" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
-  <path d="M42 17 28.5 32 42 47" stroke="#55A9E8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="46.5" cy="20" r="2.6" fill="#55A9E8" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="invcflow app icon">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#123B50" />
+  <path d="M47.56 16.44A22 22 0 0 1 16.44 47.56" stroke="#42B7C5" stroke-width="3" stroke-linecap="round" />
+  <path d="M16.44 16.44A22 22 0 0 1 47.56 16.44" stroke="#D9EEF0" stroke-opacity="0.8" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M32 14C42 22.5 42 35 32 46C22 35 22 22.5 32 14Z" fill="#42B7C5" />
+  <path d="M32 19C32 28 32 36 32 43" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="2" stroke-linecap="round" />
 </svg>

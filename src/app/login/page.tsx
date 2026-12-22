@@ -59,7 +59,7 @@ export default function LoginPage() {
       <section className="eco-on-dark relative hidden overflow-hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Image
           src={BRAND_CONFIG.assets.loginScenePhoto}
-          alt="Clean tree-lined urban boulevard supported by KINVCFLOW operations"
+          alt="Clean tree-lined urban boulevard supported by invcflow operations"
           fill
           priority
           sizes="50vw"
@@ -69,7 +69,7 @@ export default function LoginPage() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(160deg, rgba(18,59,99,0.94) 0%, rgba(23,105,170,0.84) 55%, rgba(18,59,99,0.74) 100%)",
+              "linear-gradient(160deg, rgba(18,59,80,0.94) 0%, rgba(8,126,139,0.84) 55%, rgba(18,59,80,0.74) 100%)",
           }}
         />
 

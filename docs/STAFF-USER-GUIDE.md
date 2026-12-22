@@ -1,13 +1,13 @@
-# KINVCFLOW — Company Staff User Guide (Task T6)
+# invcflow — Company Staff User Guide (Task T6)
 
-*Intelligent Services. Cleaner Communities.*
+*Smarter Waste Management. Cleaner Communities.*
 
-Welcome to **KINVCFLOW**. This short guide explains how company staff use the platform for daily garbage collection operations, customer billing, payments, and WhatsApp notices.
+Welcome to **invcflow**. This short guide explains how company staff use the platform for daily garbage collection operations, customer billing, payments, and WhatsApp notices.
 
 ---
 
 ## 1. Signing In & Roles
-1. Open the KINVCFLOW homepage (`/`) and click **Staff Sign In** (`/login`).
+1. Open the invcflow homepage (`/`) and click **Staff Sign In** (`/login`).
 2. Enter your company email and password.
 3. Your sidebar automatically shows only the modules allowed for your role:
    - **Administrator:** Full access to all modules, settings, staff accounts, and the Audit Trail.

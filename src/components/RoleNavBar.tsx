@@ -267,7 +267,7 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
       >
         <Link
           href="/dashboard"
-          aria-label={compactMode ? "KINVCFLOW Dashboard" : undefined}
+          aria-label={compactMode ? "invcflow Dashboard" : undefined}
           className="rounded-lg"
           onClick={() => setMobileOpen(false)}
         >
