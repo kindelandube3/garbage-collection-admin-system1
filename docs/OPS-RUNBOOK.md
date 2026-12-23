@@ -29,7 +29,9 @@ Output: `backups/<timestamp>/` (gitignored). This is an operational export, not 
 1. Create a **staging Supabase** project and apply migrations in order:
    - `supabase/migrations/0001_initial_schema.sql`
    - `supabase/migrations/0002_enterprise_constraints_and_audit.sql`
-   - `supabase/migrations/0003_enterprise_saas_platform.sql` (if used)
+   - `supabase/migrations/0003_enterprise_saas_platform.sql`
+   - `supabase/migrations/0004_customer_portal.sql`
+   - `supabase/migrations/0005_customer_number_global_unique.sql`
 2. In Vercel, create a staging environment with server-side env vars:
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`
