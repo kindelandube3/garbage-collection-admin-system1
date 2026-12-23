@@ -5,6 +5,7 @@ import {
   updatePlan,
 } from "@/repositories/planRepository";
 import { ValidationError } from "@/services/areaService";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function getCompanyPlans(companyId: string): Promise<PlanRecord[]> {
   return listPlans(companyId);
@@ -12,7 +13,8 @@ export async function getCompanyPlans(companyId: string): Promise<PlanRecord[]> 
 
 export async function addCompanyPlan(
   companyId: string,
-  input: { name?: string; monthly_rate?: number | string; is_active?: boolean }
+  input: { name?: string; monthly_rate?: number | string; is_active?: boolean },
+  actorUserId?: string
 ): Promise<PlanRecord> {
   const name = (input.name || "").trim();
   if (name.length < 2) {
@@ -22,17 +24,27 @@ export async function addCompanyPlan(
   if (!Number.isFinite(rate) || rate < 0) {
     throw new ValidationError("Monthly rate must be a valid non-negative number.");
   }
-  return createPlan(companyId, {
+  const plan = await createPlan(companyId, {
     name,
     monthly_rate: rate,
     is_active: input.is_active ?? true,
   });
+  await recordAuditSafe({
+    companyId,
+    actorUserId: actorUserId ?? null,
+    action: "plan.created",
+    entityType: "plan",
+    entityId: plan.id,
+    metadata: { name: plan.name, monthly_rate: plan.monthly_rate },
+  });
+  return plan;
 }
 
 export async function editCompanyPlan(
   companyId: string,
   planId: string,
-  input: { name?: string; monthly_rate?: number | string; is_active?: boolean }
+  input: { name?: string; monthly_rate?: number | string; is_active?: boolean },
+  actorUserId?: string
 ): Promise<PlanRecord> {
   const patch: { name?: string; monthly_rate?: number; is_active?: boolean } =
     {};
@@ -55,5 +67,14 @@ export async function editCompanyPlan(
   if (input.is_active !== undefined) {
     patch.is_active = Boolean(input.is_active);
   }
-  return updatePlan(companyId, planId, patch);
+  const plan = await updatePlan(companyId, planId, patch);
+  await recordAuditSafe({
+    companyId,
+    actorUserId: actorUserId ?? null,
+    action: "plan.updated",
+    entityType: "plan",
+    entityId: planId,
+    metadata: { changed: Object.keys(patch) },
+  });
+  return plan;
 }

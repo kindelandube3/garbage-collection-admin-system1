@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       monthly_rate?: number | string;
       is_active?: boolean;
     };
-    const plan = await addCompanyPlan(auth.session.companyId, body);
+    const plan = await addCompanyPlan(auth.session.companyId, body, auth.session.userId);
     return NextResponse.json({ plan }, { status: 201 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;

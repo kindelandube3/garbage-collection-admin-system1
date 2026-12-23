@@ -4,6 +4,7 @@ import {
   createDisposalRecord,
   listDisposalData,
 } from "@/repositories/enterpriseRepository";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiSession(request, [
@@ -50,6 +51,14 @@ export async function POST(request: NextRequest) {
         notes: body.notes ? String(body.notes) : undefined,
       }
     );
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "disposal.created",
+      entityType: "disposal_record",
+      entityId: (record as { id?: string }).id ?? null,
+      metadata: { quantity_kg: Number(body.quantity_kg || 0) },
+    });
     return NextResponse.json({ record }, { status: 201 });
   } catch (err) {
     return NextResponse.json(

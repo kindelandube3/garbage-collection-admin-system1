@@ -15,7 +15,7 @@ export async function PATCH(
       name?: string;
       collection_day?: string;
     };
-    const area = await editCompanyArea(auth.session.companyId, id, body);
+    const area = await editCompanyArea(auth.session.companyId, id, body, auth.session.userId);
     return NextResponse.json({ area }, { status: 200 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;

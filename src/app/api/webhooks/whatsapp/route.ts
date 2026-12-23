@@ -1,5 +1,25 @@
+﻿import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { handleInboundStopReply } from "@/services/messageService";
+
+function verifyMetaSignature(rawBody: string, headerValue: string | null): boolean {
+  const appSecret = process.env.WHATSAPP_APP_SECRET;
+  if (!appSecret) return true; // Not configured; allow for mock/dev setups.
+
+  if (!headerValue || !headerValue.startsWith("sha256=")) return false;
+  const received = headerValue.slice("sha256=".length);
+  const expected = crypto.createHmac("sha256", appSecret).update(rawBody).digest("hex");
+
+  // Timing-safe compare when lengths match.
+  try {
+    const a = Buffer.from(received, "hex");
+    const b = Buffer.from(expected, "hex");
+    if (a.length !== b.length || a.length === 0) return false;
+    return crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Meta WhatsApp Webhook verification challenge (GET)
@@ -19,11 +39,27 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * Inbound WhatsApp webhook handler (Task W10: STOP opt-out enforcement)
+ * Inbound WhatsApp webhook handler (STOP opt-out enforcement)
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as {
+    const rawBody = await request.text();
+    const signature = request.headers.get("x-hub-signature-256");
+    const appSecret = process.env.WHATSAPP_APP_SECRET;
+    const isProductionMode = (process.env.WHATSAPP_MODE || "").toLowerCase().includes("production");
+
+    if (isProductionMode && !appSecret) {
+      return NextResponse.json(
+        { error: "WHATSAPP_APP_SECRET is required when WHATSAPP_MODE=meta_production" },
+        { status: 500 }
+      );
+    }
+
+    if (!verifyMetaSignature(rawBody, signature)) {
+      return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
+    }
+
+    const body = JSON.parse(rawBody || "{}") as {
       from?: string;
       text?: string;
       entry?: Array<{

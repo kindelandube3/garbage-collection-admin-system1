@@ -11,7 +11,8 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as { csvText?: string };
     const result = await importCustomersCsv(
       auth.session.companyId,
-      body.csvText || ""
+      body.csvText || "",
+      auth.session.userId
     );
     return NextResponse.json(result, { status: 200 });
   } catch (error) {

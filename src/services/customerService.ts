@@ -13,6 +13,7 @@ import {
 import { listCustomerPayments } from "@/repositories/paymentRepository";
 import { findPlanById, listPlans } from "@/repositories/planRepository";
 import { ValidationError } from "@/services/areaService";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function getCustomersPage(params: ListCustomersParams) {
   return listCustomers(params);
@@ -26,7 +27,8 @@ export async function addCustomer(
     address?: string;
     area_id?: string;
     plan_id?: string;
-  }
+  },
+  actorUserId?: string
 ): Promise<CustomerRecord> {
   const fullName = (input.full_name || "").trim();
   const address = (input.address || "").trim();
@@ -54,13 +56,24 @@ export async function addCustomer(
   if (!area) throw new ValidationError("Selected area was not found.");
   if (!plan) throw new ValidationError("Selected plan was not found.");
 
-  return createCustomer(companyId, {
+  const customer = await createCustomer(companyId, {
     full_name: fullName,
     whatsapp_number: normalizedPhone,
     address,
     area_id: area.id,
     plan_id: plan.id,
   });
+
+  await recordAuditSafe({
+    companyId,
+    actorUserId: actorUserId ?? null,
+    action: "customer.created",
+    entityType: "customer",
+    entityId: customer.id,
+    metadata: { full_name: fullName, area_id: area.id, plan_id: plan.id },
+  });
+
+  return customer;
 }
 
 export async function editCustomer(
@@ -74,7 +87,8 @@ export async function editCustomer(
     plan_id?: string;
     is_active?: boolean;
     whatsapp_opt_out?: boolean;
-  }
+  },
+  actorUserId?: string
 ): Promise<CustomerRecord> {
   const existing = await findCustomerById(companyId, customerId);
   if (!existing) throw new ValidationError("Customer not found.");
@@ -119,7 +133,18 @@ export async function editCustomer(
     patch.whatsapp_opt_out = Boolean(input.whatsapp_opt_out);
   }
 
-  return updateCustomer(companyId, customerId, patch);
+  const updated = await updateCustomer(companyId, customerId, patch);
+
+  await recordAuditSafe({
+    companyId,
+    actorUserId: actorUserId ?? null,
+    action: "customer.updated",
+    entityType: "customer",
+    entityId: customerId,
+    metadata: { changed: Object.keys(patch) },
+  });
+
+  return updated;
 }
 
 export interface CsvImportBadRow {
@@ -130,7 +155,8 @@ export interface CsvImportBadRow {
 
 export async function importCustomersCsv(
   companyId: string,
-  csvText: string
+  csvText: string,
+  actorUserId?: string
 ): Promise<{ importedCount: number; badRows: CsvImportBadRow[] }> {
   const lines = csvText
     .split(/\r?\n/)
@@ -211,6 +237,16 @@ export async function importCustomersCsv(
   }
 
   const importedCount = await bulkInsertCustomers(companyId, validRows);
+
+  await recordAuditSafe({
+    companyId,
+    actorUserId: actorUserId ?? null,
+    action: "customer.imported",
+    entityType: "customer",
+    entityId: null,
+    metadata: { importedCount, badRowCount: badRows.length },
+  });
+
   return { importedCount, badRows };
 }
 

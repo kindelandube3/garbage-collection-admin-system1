@@ -5,6 +5,7 @@ import {
   listDrivers,
   updateDriver,
 } from "@/repositories/enterpriseRepository";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiSession(request, [
@@ -54,6 +55,14 @@ export async function POST(request: NextRequest) {
         ? String(body.emergency_contact)
         : undefined,
     });
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "driver.created",
+      entityType: "driver",
+      entityId: (driver as { id?: string }).id ?? null,
+      metadata: { role_type: body.role_type ? String(body.role_type) : "driver" },
+    });
     return NextResponse.json({ driver }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
@@ -76,6 +85,14 @@ export async function PATCH(request: NextRequest) {
     const { id: _ignored, ...patch } = body;
     void _ignored;
     const driver = await updateDriver(auth.session.companyId, id, patch);
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "driver.updated",
+      entityType: "driver",
+      entityId: id || ((driver as { id?: string }).id ?? null),
+      metadata: { changed: Object.keys(patch || {}) },
+    });
     return NextResponse.json({ driver }, { status: 200 });
   } catch (err) {
     return NextResponse.json(

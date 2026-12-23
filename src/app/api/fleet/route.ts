@@ -5,6 +5,7 @@ import {
   listVehicles,
   logVehicleMaintenance,
 } from "@/repositories/enterpriseRepository";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiSession(request, [
@@ -45,6 +46,14 @@ export async function POST(request: NextRequest) {
           set_under_maintenance: Boolean(body.set_under_maintenance),
         }
       );
+      await recordAuditSafe({
+        companyId: auth.session.companyId,
+        actorUserId: auth.session.userId,
+        action: "fleet.maintenance_logged",
+        entityType: "vehicle",
+        entityId: String(body.vehicle_id || "") || null,
+        metadata: { record_type: String(body.record_type || "service") },
+      });
       return NextResponse.json({ maintenance: record }, { status: 201 });
     }
     const vehicle = await createVehicle(auth.session.companyId, {
@@ -64,6 +73,14 @@ export async function POST(request: NextRequest) {
       insurance_expiry: body.insurance_expiry
         ? String(body.insurance_expiry)
         : null,
+    });
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "vehicle.created",
+      entityType: "vehicle",
+      entityId: (vehicle as { id?: string }).id ?? null,
+      metadata: { registration_number: String(body.registration_number || "") },
     });
     return NextResponse.json({ vehicle }, { status: 201 });
   } catch (err) {

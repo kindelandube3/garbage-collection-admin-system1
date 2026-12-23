@@ -17,7 +17,7 @@ export async function PATCH(
       monthly_rate?: number | string;
       is_active?: boolean;
     };
-    const plan = await editCompanyPlan(auth.session.companyId, id, body);
+    const plan = await editCompanyPlan(auth.session.companyId, id, body, auth.session.userId);
     return NextResponse.json({ plan }, { status: 200 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;

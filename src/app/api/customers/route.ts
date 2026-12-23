@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       area_id?: string;
       plan_id?: string;
     };
-    const customer = await addCustomer(auth.session.companyId, body);
+    const customer = await addCustomer(auth.session.companyId, body, auth.session.userId);
     return NextResponse.json({ customer }, { status: 201 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;

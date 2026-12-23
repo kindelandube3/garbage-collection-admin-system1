@@ -42,17 +42,56 @@ function formatAuditSummary(action: string, metadata: Record<string, unknown>): 
       return `Processed message queue: ${String(metadata.deliveredCount ?? 0)} delivered, ${String(metadata.failedCount ?? 0)} failed`;
     case "customer.whatsapp_opt_out":
       return `WhatsApp opt-out recorded (${String(metadata.numberMasked ?? "number")})`;
+    case "customer.created":
+      return `Created customer ${String(metadata.full_name ?? "")}`.trim();
+    case "customer.updated":
+      return `Updated customer (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "customer.imported":
+      return `Imported customers (${String(metadata.importedCount ?? 0)} imported, ${String(metadata.badRowCount ?? 0)} bad rows)`;
+    case "area.created":
+      return `Created area ${String(metadata.name ?? "")}`.trim();
+    case "area.updated":
+      return `Updated area (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "plan.created":
+      return `Created plan ${String(metadata.name ?? "")}`.trim();
+    case "plan.updated":
+      return `Updated plan (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "vehicle.created":
+      return `Created vehicle ${String(metadata.registration_number ?? "")}`.trim();
+    case "vehicle.updated":
+      return `Updated vehicle (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "fleet.maintenance_logged":
+      return `Logged vehicle maintenance (${String(metadata.record_type ?? "service")})`;
+    case "driver.created":
+      return `Created driver/staff (${String(metadata.role_type ?? "driver")})`;
+    case "driver.updated":
+      return `Updated driver/staff (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "schedule.created":
+      return `Created schedule (${String(metadata.collection_day ?? "")})`.trim();
+    case "schedule.updated":
+      return `Updated schedule (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "schedule.assignments_generated":
+      return `Generated schedule assignments for ${String(metadata.targetDate ?? "")}`.trim();
+    case "complaint.created":
+      return `Logged complaint (${String(metadata.category ?? "complaint")})`;
+    case "complaint.updated":
+      return `Updated complaint (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "request.created":
+      return `Created service request (${String(metadata.category ?? "request")})`;
+    case "request.updated":
+      return `Updated service request (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "disposal.created":
+      return `Recorded disposal (${String(metadata.quantity_kg ?? 0)} kg)`;
     default:
       return action.replace(/[._]/g, " ");
   }
 }
 
 function auditTypeFromAction(action: string): "bill" | "payment" | "message" {
-  if (action.startsWith("payment.")) return "payment";
-  if (action.startsWith("messages.")) return "message";
+  if (action.startsWith("payment.") || action.startsWith("disposal.")) return "payment";
+  if (action.startsWith("messages.") || action.startsWith("complaint.") || action.startsWith("request.")) return "message";
   if (action.startsWith("billing.")) return "bill";
-  // staff/company/opt-out events still display fine in the existing UI badge set
-  if (action.startsWith("customer.")) return "message";
+  // staff/company/customer/ops events display fine in the existing UI badge set
   return "bill";
 }
 

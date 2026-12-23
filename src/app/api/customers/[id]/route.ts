@@ -47,7 +47,7 @@ export async function PATCH(
       is_active?: boolean;
       whatsapp_opt_out?: boolean;
     };
-    const customer = await editCustomer(auth.session.companyId, id, body);
+    const customer = await editCustomer(auth.session.companyId, id, body, auth.session.userId);
     return NextResponse.json({ customer }, { status: 200 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;

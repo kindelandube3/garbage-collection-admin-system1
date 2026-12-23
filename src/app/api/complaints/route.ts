@@ -5,6 +5,7 @@ import {
   listComplaints,
   updateComplaint,
 } from "@/repositories/enterpriseRepository";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiSession(request, [
@@ -46,6 +47,14 @@ export async function POST(request: NextRequest) {
         ? String(body.assigned_user_id)
         : null,
     });
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "complaint.created",
+      entityType: "complaint",
+      entityId: (complaint as { id?: string }).id ?? null,
+      metadata: { category: body.category ?? "missed_collection", priority: body.priority ?? "normal" },
+    });
     return NextResponse.json({ complaint }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
@@ -69,6 +78,14 @@ export async function PATCH(request: NextRequest) {
     const { id: _ignored, ...patch } = body;
     void _ignored;
     const complaint = await updateComplaint(auth.session.companyId, id, patch);
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "complaint.updated",
+      entityType: "complaint",
+      entityId: id || ((complaint as { id?: string }).id ?? null),
+      metadata: { changed: Object.keys(patch || {}) },
+    });
     return NextResponse.json({ complaint }, { status: 200 });
   } catch (err) {
     return NextResponse.json(

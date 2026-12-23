@@ -69,11 +69,16 @@ export async function listBills(params: {
 }): Promise<{ items: BillRecord[]; total: number }> {
   const supabase = getSupabaseServerClient();
   const todayIso = new Date().toISOString().slice(0, 10);
+  const page = Math.max(1, params.page || 1);
+  const pageSize = Math.min(200, Math.max(1, params.pageSize || 20));
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
 
   let query = supabase
     .from("bills")
     .select(
-      "id, company_id, customer_id, billing_month, amount_due, amount_paid, due_date, status, created_by_user_id, created_at, updated_at, customers(full_name, whatsapp_number, whatsapp_opt_out, area_id, areas(name))"
+      "id, company_id, customer_id, billing_month, amount_due, amount_paid, due_date, status, created_by_user_id, created_at, updated_at, customers(full_name, whatsapp_number, whatsapp_opt_out, area_id, areas(name))",
+      { count: "exact" }
     )
     .eq("company_id", params.companyId)
     .order("billing_month", { ascending: false })
@@ -82,35 +87,39 @@ export async function listBills(params: {
   if (params.billingMonth && params.billingMonth !== "all") {
     query = query.eq("billing_month", params.billingMonth);
   }
-  if (
-    params.status &&
-    params.status !== "all" &&
-    params.status !== "overdue"
-  ) {
+
+  if (params.areaId && params.areaId !== "all") {
+    const { data: areaCustomers, error: areaError } = await supabase
+      .from("customers")
+      .select("id")
+      .eq("company_id", params.companyId)
+      .eq("area_id", params.areaId);
+
+    if (areaError) {
+      throw new Error(`Failed to resolve area customers: ${areaError.message}`);
+    }
+
+    const customerIds = (areaCustomers || []).map((row) => row.id as string);
+    if (customerIds.length === 0) {
+      return { items: [], total: 0 };
+    }
+    query = query.in("customer_id", customerIds);
+  }
+
+  if (params.status === "overdue") {
+    query = query.neq("status", "paid").lt("due_date", todayIso);
+  } else if (params.status && params.status !== "all") {
     query = query.eq("status", params.status);
   }
 
-  const { data, error } = await query;
+  const { data, error, count } = await query.range(from, to);
   if (error) throw new Error(`Failed to list bills: ${error.message}`);
 
-  let mapped = (data || []).map((row) =>
+  const items = (data || []).map((row) =>
     mapBillRow(row as unknown as Record<string, unknown>, todayIso)
   );
 
-  if (params.areaId && params.areaId !== "all") {
-    mapped = mapped.filter((b) => b.area_id === params.areaId);
-  }
-  if (params.status === "overdue") {
-    mapped = mapped.filter((b) => b.is_overdue);
-  }
-
-  const total = mapped.length;
-  const page = Math.max(1, params.page || 1);
-  const pageSize = Math.min(200, Math.max(1, params.pageSize || 20));
-  const start = (page - 1) * pageSize;
-  const items = mapped.slice(start, start + pageSize);
-
-  return { items, total };
+  return { items, total: count || 0 };
 }
 
 export async function findBillById(

@@ -51,8 +51,33 @@ Output: `backups/<timestamp>/` (gitignored). This is an operational export, not 
 - Confirm backup schedule/owner.
 - Confirm who reviews `audit_logs` / admin activity.
 
+## WhatsApp (Meta) production setup
+
+The app supports three modes:
+- `WHATSAPP_MODE=mock` (default): no real sends.
+- `WHATSAPP_MODE=meta_test` (or legacy `meta`): real Meta API, but only to `WHATSAPP_TEST_RECIPIENT_NUMBER`.
+- `WHATSAPP_MODE=meta_production`: real sends to real recipients (use only after approval/go-live).
+
+Required env vars for production:
+- `WHATSAPP_MODE=meta_production`
+- `WHATSAPP_ACCESS_TOKEN`
+- `WHATSAPP_PHONE_NUMBER_ID`
+- `WHATSAPP_VERIFY_TOKEN` (random string you also set in Meta webhook config)
+- `WHATSAPP_APP_SECRET` (required for webhook signature verification in production)
+
+Meta dashboard steps:
+1. In Meta App > WhatsApp > API Setup, confirm the production phone number and generate a permanent/system-user access token.
+2. In Meta App > WhatsApp > Configuration, set webhook callback URL to:
+   `https://<your-domain>/api/webhooks/whatsapp`
+   and verify token to the same `WHATSAPP_VERIFY_TOKEN`.
+3. Subscribe webhook fields for messages (at minimum inbound messages) so STOP/UNSUBSCRIBE is received.
+4. Ensure templates used by the app are approved (`billing_reminder`, `bill_due_5_days`, `payment_confirmation`, `collection_schedule_update`, and any others used).
+5. Keep `WHATSAPP_MODE=meta_test` until you complete a real test to your own number; then switch to `meta_production`.
+6. Monitor `/api/messages` logs and Meta webhook deliveries after go-live.
+
 ## Security notes
 
 - RLS is enabled on core tables; this app uses the server-side service role only. Do not expose service role keys to the client.
 - `.env.local` contains secrets and is gitignored; never commit it.
 - Login endpoint now rate-limits attempts; consider WAF/rate limits at the edge in production too.
+- WhatsApp webhook verifies `x-hub-signature-256` when `WHATSAPP_APP_SECRET` is configured; in production mode the secret is required.

@@ -5,6 +5,7 @@ import {
   listRequests,
   updateRequest,
 } from "@/repositories/enterpriseRepository";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiSession(request, [
@@ -48,6 +49,14 @@ export async function POST(request: NextRequest) {
       ),
       notes: body.notes ? String(body.notes) : undefined,
     });
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "request.created",
+      entityType: "customer_request",
+      entityId: (item as { id?: string }).id ?? null,
+      metadata: { category: body.category ? String(body.category) : "extra_pickup" },
+    });
     return NextResponse.json({ request: item }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
@@ -71,6 +80,14 @@ export async function PATCH(request: NextRequest) {
     const { id: _ignored, ...patch } = body;
     void _ignored;
     const item = await updateRequest(auth.session.companyId, id, patch);
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "request.updated",
+      entityType: "customer_request",
+      entityId: id || ((item as { id?: string }).id ?? null),
+      metadata: { changed: Object.keys(patch || {}) },
+    });
     return NextResponse.json({ request: item }, { status: 200 });
   } catch (err) {
     return NextResponse.json(

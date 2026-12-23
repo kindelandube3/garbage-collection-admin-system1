@@ -6,6 +6,7 @@ import {
   listSchedules,
   updateSchedule,
 } from "@/repositories/enterpriseRepository";
+import { recordAuditSafe } from "@/services/auditService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiSession(request, [
@@ -44,6 +45,14 @@ export async function POST(request: NextRequest) {
         auth.session.userId,
         targetDate
       );
+      await recordAuditSafe({
+        companyId: auth.session.companyId,
+        actorUserId: auth.session.userId,
+        action: "schedule.assignments_generated",
+        entityType: "schedule_assignment",
+        entityId: null,
+        metadata: { targetDate },
+      });
       return NextResponse.json(res, { status: 201 });
     }
     const schedule = await createSchedule(
@@ -60,6 +69,14 @@ export async function POST(request: NextRequest) {
         estimated_duration_mins: Number(body.estimated_duration_mins || 180),
       }
     );
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "schedule.created",
+      entityType: "schedule",
+      entityId: (schedule as { id?: string }).id ?? null,
+      metadata: { collection_day: String(body.collection_day || "Monday"), recurrence: body.recurrence ? String(body.recurrence) : "weekly" },
+    });
     return NextResponse.json({ schedule }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
@@ -82,6 +99,14 @@ export async function PATCH(request: NextRequest) {
     const { id: _ignored, ...patch } = body;
     void _ignored;
     const schedule = await updateSchedule(auth.session.companyId, id, patch);
+    await recordAuditSafe({
+      companyId: auth.session.companyId,
+      actorUserId: auth.session.userId,
+      action: "schedule.updated",
+      entityType: "schedule",
+      entityId: id || ((schedule as { id?: string }).id ?? null),
+      metadata: { changed: Object.keys(patch || {}) },
+    });
     return NextResponse.json({ schedule }, { status: 200 });
   } catch (err) {
     return NextResponse.json(

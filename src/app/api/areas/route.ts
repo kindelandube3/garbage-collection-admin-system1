@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       name?: string;
       collection_day?: string;
     };
-    const area = await addCompanyArea(auth.session.companyId, body);
+    const area = await addCompanyArea(auth.session.companyId, body, auth.session.userId);
     return NextResponse.json({ area }, { status: 201 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;
