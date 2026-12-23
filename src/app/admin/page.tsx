@@ -2,6 +2,8 @@
 
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { RoleNavBar } from "@/components/RoleNavBar";
+import { CustomerPortalAccountsPanel } from "@/components/admin/CustomerPortalAccountsPanel";
+import { PaymentSubmissionsPanel } from "@/components/admin/PaymentSubmissionsPanel";
 import {
   DataTable,
   type DataTableColumn,
@@ -383,6 +385,10 @@ export default function AdminPage() {
             isLoading={isLoading}
           />
         </section>
+
+        <CustomerPortalAccountsPanel />
+
+        <PaymentSubmissionsPanel />
 
         {/* Audit Trail (Task T3) */}
         <section className="space-y-3">

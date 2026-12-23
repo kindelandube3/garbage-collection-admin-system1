@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { RoleNavBar } from "@/components/RoleNavBar";
+import { PaymentSubmissionsPanel } from "@/components/admin/PaymentSubmissionsPanel";
 import {
   DataTable,
   type DataTableColumn,
@@ -276,6 +277,8 @@ export default function FinancePage() {
           emptyTitle="No financial records for this filter"
           emptyDescription="Run monthly billing in Bills & Payments to populate financial reports."
         />
+
+        <PaymentSubmissionsPanel />
       </main>
     </RoleNavBar>
   );

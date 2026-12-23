@@ -81,3 +81,42 @@ Meta dashboard steps:
 - `.env.local` contains secrets and is gitignored; never commit it.
 - Login endpoint now rate-limits attempts; consider WAF/rate limits at the edge in production too.
 - WhatsApp webhook verifies `x-hub-signature-256` when `WHATSAPP_APP_SECRET` is configured; in production mode the secret is required.
+
+## Customer Self-Service Portal
+
+### Required DB migrations
+
+Apply in order (SQL Editor or migration pipeline) before using the portal:
+- `supabase/migrations/0004_customer_portal.sql` (portal accounts, hashed activation/reset tokens, customer notifications, payment submissions, `customer_visible_response` columns)
+- `supabase/migrations/0005_customer_number_global_unique.sql` (globally unique customer numbers for portal login)
+
+### How customer access works
+
+1. A staff **admin** opens **Admin > Customer Portal Accounts**, selects a customer, and clicks **Generate activation link**.
+   - The first invitation assigns a unique customer number (for example `INVC-000001`) to the customer and creates their portal account.
+   - The secure link (72-hour expiry, single-use, token stored only as a SHA-256 hash) is shown once to the admin for delivery through an approved channel. No SMS/email provider is configured by default, so delivery is **admin-controlled/manual**.
+2. The customer opens the link (`/portal/activate?token=...`) and sets a password (minimum 8 characters, hashed with scrypt).
+3. The customer signs in at `/portal` with their **customer number + password**. A separate HTTP-only cookie (`gc_customer_session`, 7-day expiry) is issued; it is domain-separated from staff session cookies.
+4. Forgot password: the customer can submit a reset request at `/portal/reset` (customer number + registered phone). No token is shown or sent automatically; the admin generates a **Reset link** from the admin panel and shares it. Reset links use `/portal/reset?token=...`.
+5. Admins can **Disable/Enable** portal access per customer. Deactivated accounts are rejected server-side on every portal API call (HTTP 403) and cannot sign in.
+
+Legacy `/api/portal` phone-number lookup is disabled (HTTP 410). Customer portal pages live under `/portal` (`/portal`, `/portal/activate`, `/portal/reset`, `/portal/account`) and are protected by `src/middleware.ts`; APIs under `/api/portal/*` enforce the customer session + database active/ownership checks server-side.
+
+### Portal features
+
+- **Overview / bills / payment history**: own bills, totals, confirmed payments, and payment submissions only.
+- **Make payment (manual verification flow)**: no live payment gateway is configured. A customer submits a payment claim (bill, amount, method, reference). This creates a `customer_payment_submissions` record with status `submitted` and **never changes the bill**. Duplicate references and over-submission against pending submissions are rejected server-side. No card details are collected or stored.
+- **Admin/finance verification**: **Admin > Portal Payment Submissions** (also shown on the Finance page for finance staff) lists submissions. **Verify** records a real payment through the existing billing service (which updates the bill/status and writes the audit trail); **Reject** notifies the customer. Verifications are claimed atomically so concurrent requests cannot double-record.
+- **Collection schedule & team**: active schedules and area-assigned drivers/vehicles for the customer's area, plus recent area collections. Missing assignments display as "Unassigned". No driver/staff personal contact details are exposed.
+- **Support**: customers create service requests and complaints (unique `REQ-...` / `CMP-...` reference codes) and see statuses plus `customer_visible_response` when staff add one.
+- **Notifications**: in-portal notifications (`customer_notifications`); external delivery only when a provider is configured.
+- **Profile**: customer may update phone/WhatsApp number and email only, and must confirm their current password. Name, address, area, plan, and ownership changes are admin-managed.
+
+### Enabling live payments or external notifications later
+
+- Payments: implement a provider adapter and verified webhook/callback before marking a submission `verified` automatically. Until then, keep the manual admin verification workflow and do not display submissions as confirmed.
+- Notifications/activation delivery: integrate an SMS/email/WhatsApp provider to send the admin-generated links instead of manual sharing. Until then, share links through your approved channel.
+
+### RLS notes
+
+- `customer_portal_accounts`, `customer_portal_tokens`, `customer_notifications`, and `customer_payment_submissions` have RLS enabled with no permissive `anon`/`authenticated` policies. All portal data access happens server-side via the service role and is always scoped by `company_id` and `customer_id` from the verified customer session.

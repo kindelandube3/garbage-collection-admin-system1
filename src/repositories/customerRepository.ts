@@ -10,6 +10,7 @@ export interface CustomerRecord {
   address: string;
   is_active: boolean;
   whatsapp_opt_out: boolean;
+  customer_number?: string | null;
   created_at: string;
   updated_at: string;
   area_name?: string;
@@ -40,7 +41,7 @@ export async function listCustomers(params: ListCustomersParams): Promise<{
   let query = supabase
     .from("customers")
     .select(
-      "id, company_id, area_id, plan_id, full_name, whatsapp_number, address, is_active, whatsapp_opt_out, created_at, updated_at, areas(name, collection_day), plans(name, monthly_rate)",
+      "id, company_id, area_id, plan_id, full_name, whatsapp_number, address, is_active, whatsapp_opt_out, customer_number, created_at, updated_at, areas(name, collection_day), plans(name, monthly_rate)",
       { count: "exact" }
     )
     .eq("company_id", params.companyId)
@@ -86,6 +87,7 @@ export async function listCustomers(params: ListCustomersParams): Promise<{
       address: row.address as string,
       is_active: Boolean(row.is_active),
       whatsapp_opt_out: Boolean(row.whatsapp_opt_out),
+      customer_number: (row.customer_number as string | null) ?? null,
       created_at: row.created_at as string,
       updated_at: row.updated_at as string,
       area_name: area?.name || "",
