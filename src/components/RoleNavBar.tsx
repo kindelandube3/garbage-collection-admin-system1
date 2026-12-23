@@ -466,12 +466,11 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
     >
       {/* Desktop vertical sidebar */}
       <aside
-        className={`eco-sidebar hidden shrink-0 border-r transition-all duration-200 lg:block ${
+        className={`eco-sidebar hidden shrink-0 border-r transition-[width] duration-300 ease-out lg:block ${
           isCollapsed ? "w-20" : "w-[264px]"
         }`}
         style={{
-          backgroundColor: "var(--color-sidebar)",
-          borderColor: "var(--color-border)",
+          borderColor: "var(--glass-border-dark)",
         }}
       >
         <div className="sticky top-0 h-screen">
@@ -486,13 +485,12 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
             type="button"
             aria-label={STRINGS.shell.closeMenu}
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-black/65 backdrop-blur-[1px]"
+            className="eco-animate-backdrop fixed inset-0 bg-[#171D26]/55 backdrop-blur-[3px]"
           />
           <aside
-            className="eco-sidebar relative z-10 h-full w-72 max-w-[85vw] border-r"
+            className="eco-sidebar eco-animate-drawer relative z-10 h-full w-72 max-w-[85vw] border-r"
             style={{
-              backgroundColor: "var(--color-sidebar)",
-              borderColor: "var(--color-border)",
+              borderColor: "var(--glass-border-dark)",
             }}
           >
             {sidebarContent(false)}
@@ -502,13 +500,7 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
 
       {/* Main area with top navigation bar */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header
-          className="sticky top-0 z-30 border-b backdrop-blur-md print:hidden"
-          style={{
-            backgroundColor: "rgba(255, 255, 255, 0.92)",
-            borderColor: "var(--color-border)",
-          }}
-        >
+        <header className="glass-nav sticky top-0 z-30 border-b print:hidden">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
             <div className="flex flex-1 items-center gap-3">
               <button
@@ -615,11 +607,7 @@ export function RoleNavBar({ children }: { children?: React.ReactNode }) {
                   {accountMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute right-0 mt-2 w-56 rounded-xl border p-2 shadow-xl"
-                      style={{
-                        backgroundColor: "var(--color-surface-elevated)",
-                        borderColor: "var(--color-border-strong)",
-                      }}
+                      className="glass-dropdown eco-animate-dropdown absolute right-0 mt-2 w-56 rounded-xl p-2"
                     >
                       <div
                         className="border-b px-3 py-2"

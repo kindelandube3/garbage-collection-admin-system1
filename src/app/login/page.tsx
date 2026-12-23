@@ -69,7 +69,7 @@ export default function LoginPage() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(160deg, rgba(18,59,80,0.94) 0%, rgba(8,126,139,0.84) 55%, rgba(18,59,80,0.74) 100%)",
+              "linear-gradient(160deg, rgba(23,29,38,0.94) 0%, rgba(36,45,56,0.84) 55%, rgba(57,70,87,0.72) 100%)",
           }}
         />
 

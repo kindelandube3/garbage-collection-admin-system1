@@ -102,7 +102,7 @@ export default function DashboardPage() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(95deg, rgba(18,59,80,0.97) 0%, rgba(8,126,139,0.86) 52%, rgba(18,59,80,0.4) 100%)",
+                  "linear-gradient(95deg, rgba(23,29,38,0.95) 0%, rgba(36,45,56,0.84) 52%, rgba(57,70,87,0.42) 100%)",
               }}
             />
             <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

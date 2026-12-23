@@ -19,7 +19,7 @@ export function StatCard({
   icon,
 }: StatCardProps) {
   return (
-    <article className="eco-card eco-card-interactive flex flex-col justify-between p-5">
+    <article className="eco-card eco-card-interactive eco-animate-enter flex flex-col justify-between p-5">
       <div className="flex items-start justify-between gap-3">
         <p
           className="text-xs font-semibold uppercase tracking-wider"
