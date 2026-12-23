@@ -2,6 +2,7 @@
 import { requireApiSession } from "@/lib/auth/requireApiSession";
 import { ValidationError } from "@/services/areaService";
 import {
+  createDirectPortalAccount,
   createPortalInvitation,
   listCustomerPortalAccounts,
 } from "@/services/customerPortalService";
@@ -25,9 +26,34 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as {
       customerId?: string;
       purpose?: "activation" | "password_reset";
+      mode?: "link" | "direct";
+      password?: string;
       customerNumberPrefix?: string;
     };
     if (!body.customerId) throw new ValidationError("customerId is required.");
+
+    if (body.mode === "direct") {
+      // Admin creates the account (if needed) and sets the initial/reset password immediately.
+      const result = await createDirectPortalAccount({
+        companyId: auth.session.companyId,
+        customerId: body.customerId,
+        actorUserId: auth.session.userId,
+        password: typeof body.password === "string" ? body.password : "",
+        customerNumberPrefix: body.customerNumberPrefix,
+      });
+      return NextResponse.json(
+        {
+          ok: true,
+          mode: "direct",
+          account: result.account,
+          created: result.created,
+          delivery: "direct_password",
+          message: `Portal account ${result.account.customer_number} is ready. Share the customer number and the password you set with the customer through an approved channel.`,
+        },
+        { status: result.created ? 201 : 200 }
+      );
+    }
+
     const purpose = body.purpose === "password_reset" ? "password_reset" : "activation";
     const result = await createPortalInvitation({
       companyId: auth.session.companyId,

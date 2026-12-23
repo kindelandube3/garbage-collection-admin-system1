@@ -25,6 +25,8 @@ export function CustomerPortalAccountsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [directPassword, setDirectPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,6 +70,26 @@ export function CustomerPortalAccountsPanel() {
     } finally { setBusy(false); }
   }
 
+  async function createDirect() {
+    if (!customerId) { setError("Select a customer first."); return; }
+    if (directPassword.length < 8) { setError("Password must be at least 8 characters."); return; }
+    setBusy(true); setError(null); setMessage(null); setLink(null);
+    try {
+      const res = await fetch("/api/admin/customer-portal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId, mode: "direct", password: directPassword }),
+      });
+      const json = (await res.json()) as { error?: string; message?: string };
+      if (!res.ok) throw new Error(json.error || "Failed to create portal account");
+      setDirectPassword("");
+      setMessage(json.message || "Portal account is ready.");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create portal account");
+    } finally { setBusy(false); }
+  }
+
   async function toggleActive(account: PortalAccount) {
     setBusy(true); setError(null); setMessage(null);
     try {
@@ -81,7 +103,9 @@ export function CustomerPortalAccountsPanel() {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update account");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function copyLink() {
@@ -89,6 +113,9 @@ export function CustomerPortalAccountsPanel() {
     try { await navigator.clipboard.writeText(link); setMessage("Link copied to clipboard."); }
     catch { setMessage("Copy failed. Select and copy the link manually."); }
   }
+
+  const selectedCustomer = customers.find((c) => c.id === customerId) || null;
+  const selectedHasAccount = Boolean(selectedCustomer?.customer_number);
 
   const cols: DataTableColumn<PortalAccount>[] = [
     { key: "customer", header: "Customer", render: (a) => (<div><p className="font-semibold">{a.customer_name || "Customer"}</p><p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{a.customer_phone || ""}</p></div>) },
@@ -132,9 +159,48 @@ export function CustomerPortalAccountsPanel() {
             <p className="mt-2 text-xs" style={{ color: "var(--color-text-muted)" }}>No SMS/email provider is configured by default; this link is shown for secure manual delivery.</p>
           </div>
         )}
+
+        <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--color-border)" }}>
+          <p className="text-xs font-semibold">Create account with password (no activation link)</p>
+          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <FormField id="portal-direct-password" label={selectedHasAccount ? "New password (min 8 characters)" : "Initial password (min 8 characters)"}>
+                <div className="flex gap-2">
+                  <input
+                    id="portal-direct-password"
+                    type={showPassword ? "text" : "password"}
+                    minLength={8}
+                    maxLength={128}
+                    value={directPassword}
+                    onChange={(e) => setDirectPassword(e.target.value)}
+                    autoComplete="new-password"
+                    placeholder="Set a password to share with the customer"
+                    className="eco-input w-full px-3.5 py-2.5 text-sm"
+                  />
+                  <button type="button" onClick={() => setShowPassword((v) => !v)} className="eco-btn-secondary px-3 py-2 text-xs">
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </FormField>
+            </div>
+            <div className="flex items-end">
+              <button
+                type="button"
+                disabled={busy || !customerId || directPassword.length < 8}
+                onClick={() => void createDirect()}
+                className="eco-btn-primary px-4 py-2.5 text-xs"
+              >
+                {selectedHasAccount ? "Set password directly" : "Create account with password"}
+              </button>
+            </div>
+          </div>
+          <p className="mt-2 text-xs" style={{ color: "var(--color-text-muted)" }}>
+            Creates the portal account (and assigns a customer number if new) and activates it immediately with this password. The customer signs in at <span className="font-mono-numeric">/portal</span> with their customer number and password. The password is stored hashed and is never shown again, and any outstanding activation/reset links for this account stop working.
+          </p>
+        </div>
       </div>
 
-      <DataTable columns={cols} rows={accounts} rowKey={(a) => a.id} isLoading={loading} emptyTitle="No portal accounts yet" emptyDescription="Generate an activation link for a customer to create their portal access." />
+      <DataTable columns={cols} rows={accounts} rowKey={(a) => a.id} isLoading={loading} emptyTitle="No portal accounts yet" emptyDescription="Generate an activation link or create an account with a password to give a customer portal access." />
     </section>
   );
 }

@@ -95,10 +95,11 @@ Apply in order (SQL Editor or migration pipeline) before using the portal:
 1. A staff **admin** opens **Admin > Customer Portal Accounts**, selects a customer, and clicks **Generate activation link**.
    - The first invitation assigns a unique customer number (for example `INVC-000001`) to the customer and creates their portal account.
    - The secure link (72-hour expiry, single-use, token stored only as a SHA-256 hash) is shown once to the admin for delivery through an approved channel. No SMS/email provider is configured by default, so delivery is **admin-controlled/manual**.
-2. The customer opens the link (`/portal/activate?token=...`) and sets a password (minimum 8 characters, hashed with scrypt).
-3. The customer signs in at `/portal` with their **customer number + password**. A separate HTTP-only cookie (`gc_customer_session`, 7-day expiry) is issued; it is domain-separated from staff session cookies.
-4. Forgot password: the customer can submit a reset request at `/portal/reset` (customer number + registered phone). No token is shown or sent automatically; the admin generates a **Reset link** from the admin panel and shares it. Reset links use `/portal/reset?token=...`.
-5. Admins can **Disable/Enable** portal access per customer. Deactivated accounts are rejected server-side on every portal API call (HTTP 403) and cannot sign in.
+2. **Direct creation (optional):** the admin can instead set an initial/reset password in the **Create account with password** box and click **Create account with password** (or **Set password directly** if the customer already has an account). This creates/activates the portal account immediately, stores only the scrypt hash, and invalidates any outstanding activation/reset links. The password is never returned by the API and cannot be viewed later; share it with the customer through an approved channel.
+3. With the link flow, the customer opens the link (`/portal/activate?token=...`) and sets a password (minimum 8 characters, hashed with scrypt).
+4. The customer signs in at `/portal` with their **customer number + password**. A separate HTTP-only cookie (`gc_customer_session`, 7-day expiry) is issued; it is domain-separated from staff session cookies.
+5. Forgot password: the customer can submit a reset request at `/portal/reset` (customer number + registered phone). No token is shown or sent automatically; the admin either generates a **Reset link** from the admin panel and shares it (reset links use `/portal/reset?token=...`), or sets a new password directly with **Set password directly** and shares it.
+6. Admins can **Disable/Enable** portal access per customer. Deactivated accounts are rejected server-side on every portal API call (HTTP 403) and cannot sign in.
 
 Legacy `/api/portal` phone-number lookup is disabled (HTTP 410). Customer portal pages live under `/portal` (`/portal`, `/portal/activate`, `/portal/reset`, `/portal/account`) and are protected by `src/middleware.ts`; APIs under `/api/portal/*` enforce the customer session + database active/ownership checks server-side.
 

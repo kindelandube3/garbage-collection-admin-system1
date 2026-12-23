@@ -274,6 +274,42 @@ test("admin customer portal management routes require a staff admin session and 
   assert.match(one, /auth\.session\.companyId/);
 });
 
+test("admin direct account creation hashes the password, activates the account, and never echoes secrets", () => {
+  const route = read("src/app/api/admin/customer-portal/route.ts");
+  assert.match(route, /requireApiSession\(request, \["admin"\]\)/);
+  assert.match(route, /if \(body\.mode === "direct"\)/);
+  assert.match(route, /createDirectPortalAccount\(/);
+  assert.match(route, /password: typeof body\.password === "string" \? body\.password : ""/);
+  assert.doesNotMatch(route, /password_hash|password:\s*result/);
+  assert.match(route, /createPortalInvitation\(/, "activation-link flow must remain available");
+
+  const service = read("src/services/customerPortalService.ts");
+  const fnStart = service.indexOf("export async function createDirectPortalAccount");
+  const fnEnd = service.indexOf("\nexport async function", fnStart + 10);
+  const fn = service.slice(fnStart, fnEnd > fnStart ? fnEnd : undefined);
+  assert.ok(fnStart >= 0 && fn.length > 0);
+  assert.match(fn, /if \(password\.length < 8\) throw new ValidationError/);
+  assert.match(fn, /if \(password\.length > 128\) throw new ValidationError/);
+  assert.match(fn, /ensureCustomerPortalAccount\(/);
+  assert.match(fn, /password_hash: hashPassword\(password\)/);
+  assert.match(fn, /is_activated: true/);
+  assert.match(fn, /invalidatePortalTokens\(ensured\.account\.id, "activation"\)/);
+  assert.match(fn, /invalidatePortalTokens\(ensured\.account\.id, "password_reset"\)/);
+  assert.match(fn, /action: "customer_portal\.direct_password_set"/);
+  const returnLine = fn.slice(fn.lastIndexOf("return {"));
+  assert.doesNotMatch(returnLine, /password_hash|password:/);
+});
+
+test("admin portal accounts panel exposes direct password creation", () => {
+  const src = read("src/components/admin/CustomerPortalAccountsPanel.tsx");
+  assert.match(src, /mode: "direct", password: directPassword/);
+  assert.match(src, /id="portal-direct-password"/);
+  assert.match(src, /type=\{showPassword \? "text" : "password"\}/);
+  assert.match(src, /directPassword\.length < 8/);
+  assert.match(src, /setDirectPassword\(""\)/, "password must be cleared from component state after success");
+  assert.match(src, /generate\("activation"\)/, "activation-link flow must remain available");
+});
+
 test("portal login route rate-limits, sets an HTTP-only cookie, and never returns the session token in JSON", () => {
   const src = read("src/app/api/portal/auth/login/route.ts");
   assert.match(src, /checkCustomerLoginRateLimit/);

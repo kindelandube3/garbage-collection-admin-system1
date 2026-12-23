@@ -142,6 +142,47 @@ export async function createPortalInvitation(params: {
   };
 }
 
+export async function createDirectPortalAccount(params: {
+  companyId: string;
+  customerId: string;
+  actorUserId: string;
+  password: string;
+  customerNumberPrefix?: string;
+}) {
+  const password = params.password || "";
+  if (password.length < 8) throw new ValidationError("Password must be at least 8 characters.");
+  if (password.length > 128) throw new ValidationError("Password must be 128 characters or fewer.");
+
+  const ensured = await ensureCustomerPortalAccount({
+    companyId: params.companyId,
+    customerId: params.customerId,
+    actorUserId: params.actorUserId,
+    customerNumberPrefix: params.customerNumberPrefix,
+  });
+
+  const now = new Date().toISOString();
+  const updated = await updatePortalAccount(ensured.account.id, {
+    password_hash: hashPassword(password),
+    is_activated: true,
+    activated_at: ensured.account.activated_at || now,
+  });
+
+  // Once the admin sets a password directly, any outstanding activation/reset links become invalid.
+  await invalidatePortalTokens(ensured.account.id, "activation");
+  await invalidatePortalTokens(ensured.account.id, "password_reset");
+
+  await recordAuditSafe({
+    companyId: params.companyId,
+    actorUserId: params.actorUserId,
+    action: "customer_portal.direct_password_set",
+    entityType: "customer_portal_account",
+    entityId: ensured.account.id,
+    metadata: { customerId: params.customerId, created: ensured.created },
+  });
+
+  return { account: updated, customer: ensured.customer, created: ensured.created };
+}
+
 export async function activateOrResetPortalAccount(params: {
   token: string;
   password: string;
