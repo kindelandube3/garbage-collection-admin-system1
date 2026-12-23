@@ -6,6 +6,11 @@ export interface CustomerRecord {
   area_id: string;
   plan_id: string;
   full_name: string;
+  billing_name?: string | null;
+  email?: string | null;
+  avatar_url?: string | null;
+  auth_provider?: string | null;
+  service_status?: string | null;
   whatsapp_number: string;
   address: string;
   is_active: boolean;
@@ -41,7 +46,7 @@ export async function listCustomers(params: ListCustomersParams): Promise<{
   let query = supabase
     .from("customers")
     .select(
-      "id, company_id, area_id, plan_id, full_name, whatsapp_number, address, is_active, whatsapp_opt_out, customer_number, created_at, updated_at, areas(name, collection_day), plans(name, monthly_rate)",
+      "id, company_id, area_id, plan_id, full_name, billing_name, email, avatar_url, auth_provider, service_status, whatsapp_number, address, is_active, whatsapp_opt_out, customer_number, created_at, updated_at, areas(name, collection_day), plans(name, monthly_rate)",
       { count: "exact" }
     )
     .eq("company_id", params.companyId)
@@ -58,7 +63,7 @@ export async function listCustomers(params: ListCustomersParams): Promise<{
   if (params.search && params.search.trim()) {
     const term = params.search.trim().replace(/[%_]/g, "");
     query = query.or(
-      `full_name.ilike.%${term}%,whatsapp_number.ilike.%${term}%,address.ilike.%${term}%`
+      `full_name.ilike.%${term}%,email.ilike.%${term}%,customer_number.ilike.%${term}%,whatsapp_number.ilike.%${term}%,address.ilike.%${term}%`
     );
   }
 
@@ -83,8 +88,13 @@ export async function listCustomers(params: ListCustomersParams): Promise<{
       area_id: row.area_id as string,
       plan_id: row.plan_id as string,
       full_name: row.full_name as string,
-      whatsapp_number: row.whatsapp_number as string,
-      address: row.address as string,
+      billing_name: (row.billing_name as string | null) ?? null,
+      email: (row.email as string | null) ?? null,
+      avatar_url: (row.avatar_url as string | null) ?? null,
+      auth_provider: (row.auth_provider as string | null) ?? null,
+      service_status: (row.service_status as string | null) ?? null,
+      whatsapp_number: (row.whatsapp_number as string) || "",
+      address: (row.address as string) || "",
       is_active: Boolean(row.is_active),
       whatsapp_opt_out: Boolean(row.whatsapp_opt_out),
       customer_number: (row.customer_number as string | null) ?? null,

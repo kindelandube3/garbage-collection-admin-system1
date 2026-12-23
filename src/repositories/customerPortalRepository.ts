@@ -1,4 +1,4 @@
-﻿import { getSupabaseServerClient } from "@/lib/supabaseServer";
+import { getSupabaseServerClient } from "@/lib/supabaseServer";
 
 export interface CustomerPortalAccountRecord {
   id: string;
@@ -7,6 +7,7 @@ export interface CustomerPortalAccountRecord {
   customer_number: string;
   is_active: boolean;
   is_activated: boolean;
+  must_change_password: boolean;
   activated_at: string | null;
   last_login_at: string | null;
   invitation_sent_at: string | null;
@@ -28,6 +29,7 @@ function mapAccount(row: Record<string, unknown>): CustomerPortalAccountRecord {
     // password_hash is intentionally never mapped out of the repository layer.
     is_active: Boolean(row.is_active),
     is_activated: Boolean(row.is_activated),
+    must_change_password: Boolean(row.must_change_password),
     activated_at: (row.activated_at as string | null) ?? null,
     last_login_at: (row.last_login_at as string | null) ?? null,
     invitation_sent_at: (row.invitation_sent_at as string | null) ?? null,

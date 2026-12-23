@@ -44,10 +44,12 @@ export async function POST(request: Request) {
       companyId: account.companyId,
       customerNumber: account.customerNumber,
       fullName: account.fullName,
+      mustChangePassword: account.mustChangePassword,
     });
 
     const response = NextResponse.json({
       ok: true,
+      mustChangePassword: account.mustChangePassword,
       customer: {
         customerNumber: account.customerNumber,
         fullName: account.fullName,

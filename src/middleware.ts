@@ -49,6 +49,7 @@ export async function middleware(request: NextRequest) {
     const customerToken = request.cookies.get(CUSTOMER_SESSION_COOKIE_NAME)?.value;
     const customerSession = await verifyCustomerSessionToken(customerToken);
     const isPortalLogin = pathname === "/portal";
+    const isPortalChangePassword = pathname === "/portal/change-password";
     const isPortalPublic =
       pathname === "/portal/activate" ||
       pathname === "/portal/reset" ||
@@ -56,12 +57,21 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith("/portal/reset/");
 
     if (isPortalLogin && customerSession) {
-      return NextResponse.redirect(new URL("/portal/account", request.url));
+      return NextResponse.redirect(
+        new URL(
+          customerSession.mustChangePassword ? "/portal/change-password" : "/portal/account",
+          request.url
+        )
+      );
     }
     if (!isPortalLogin && !isPortalPublic && !customerSession) {
       const loginUrl = new URL("/portal", request.url);
       loginUrl.searchParams.set("next", pathname);
       return NextResponse.redirect(loginUrl);
+    }
+    // Enforce mandatory first-login password change: cannot bypass to /portal/account.
+    if (customerSession?.mustChangePassword && !isPortalChangePassword && !isPortalPublic) {
+      return NextResponse.redirect(new URL("/portal/change-password", request.url));
     }
     // If logged in as customer, allow. (API routes under /api/portal handle their own auth)
     return NextResponse.next();

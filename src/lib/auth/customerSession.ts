@@ -1,4 +1,4 @@
-﻿export const CUSTOMER_SESSION_COOKIE_NAME = "gc_customer_session";
+export const CUSTOMER_SESSION_COOKIE_NAME = "gc_customer_session";
 export const CUSTOMER_SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 export interface CustomerSessionPayload {
@@ -7,6 +7,7 @@ export interface CustomerSessionPayload {
   companyId: string;
   customerNumber: string;
   fullName: string;
+  mustChangePassword?: boolean;
   exp: number;
 }
 

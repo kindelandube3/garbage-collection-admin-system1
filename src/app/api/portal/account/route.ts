@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const supabase = getSupabaseServerClient();
     const { data: customer, error } = await supabase
       .from("customers")
-      .select("id, company_id, area_id, plan_id, full_name, whatsapp_number, address, email, category, collection_frequency, is_active, customer_number, areas(name, collection_day), plans(name, monthly_rate)")
+      .select("id, company_id, area_id, plan_id, full_name, billing_name, whatsapp_number, address, email, avatar_url, auth_provider, service_status, category, collection_frequency, is_active, customer_number, created_at, areas(name, collection_day), plans(name, monthly_rate)")
       .eq("company_id", companyId)
       .eq("id", customerId)
       .maybeSingle();
@@ -21,18 +21,25 @@ export async function GET(request: NextRequest) {
 
     const area = customer.areas as unknown as { name?: string; collection_day?: string } | null;
     const plan = customer.plans as unknown as { name?: string; monthly_rate?: number } | null;
-    const areaId = customer.area_id as string;
+    const areaId = (customer.area_id as string | null) ?? null;
 
+    const emptyList = Promise.resolve({ data: [] as unknown[], error: null });
     const [statement, schedulesRes, driversRes, assignmentsRes, complaintsRes, requestsRes, notificationsRes, submissionsRes, accountRes] = await Promise.all([
       getCustomerStatement(companyId, customerId),
-      supabase.from("collection_schedules").select("id, title, collection_day, recurrence, start_time, estimated_duration_mins, is_active, vehicle_id, driver_id, vehicles(registration_number, vehicle_name), drivers(full_name)").eq("company_id", companyId).eq("area_id", areaId).eq("is_active", true).order("collection_day", { ascending: true }),
-      supabase.from("drivers").select("id, full_name, role_type, assigned_vehicle_id, assigned_area_id, vehicles(registration_number, vehicle_name), areas(name)").eq("company_id", companyId).eq("assigned_area_id", areaId).in("status", ["available", "assigned", "on_leave"]).order("full_name"),
-      supabase.from("collection_assignments").select("id, reference_code, scheduled_date, status, completed_at, waste_collected_kg, vehicles(registration_number, vehicle_name), drivers(full_name)").eq("company_id", companyId).eq("area_id", areaId).gte("scheduled_date", new Date(Date.now() - 14*24*60*60*1000).toISOString().slice(0,10)).order("scheduled_date", { ascending: false }).limit(20),
+      areaId
+        ? supabase.from("collection_schedules").select("id, title, collection_day, recurrence, start_time, estimated_duration_mins, is_active, vehicle_id, driver_id, vehicles(registration_number, vehicle_name), drivers(full_name)").eq("company_id", companyId).eq("area_id", areaId).eq("is_active", true).order("collection_day", { ascending: true })
+        : emptyList,
+      areaId
+        ? supabase.from("drivers").select("id, full_name, role_type, assigned_vehicle_id, assigned_area_id, vehicles(registration_number, vehicle_name), areas(name)").eq("company_id", companyId).eq("assigned_area_id", areaId).in("status", ["available", "assigned", "on_leave"]).order("full_name")
+        : emptyList,
+      areaId
+        ? supabase.from("collection_assignments").select("id, reference_code, scheduled_date, status, completed_at, waste_collected_kg, vehicles(registration_number, vehicle_name), drivers(full_name)").eq("company_id", companyId).eq("area_id", areaId).gte("scheduled_date", new Date(Date.now() - 14*24*60*60*1000).toISOString().slice(0,10)).order("scheduled_date", { ascending: false }).limit(20)
+        : emptyList,
       supabase.from("complaints").select("id, reference_code, category, priority, description, status, customer_visible_response, resolution_notes, created_at, updated_at, resolved_at").eq("company_id", companyId).eq("customer_id", customerId).order("created_at", { ascending: false }).limit(50),
       supabase.from("collection_requests").select("id, reference_code, category, priority, requested_date, status, notes, customer_visible_response, created_at, updated_at").eq("company_id", companyId).eq("customer_id", customerId).order("created_at", { ascending: false }).limit(50),
       supabase.from("customer_notifications").select("id, type, title, message, link_href, is_read, created_at").eq("company_id", companyId).eq("customer_id", customerId).order("created_at", { ascending: false }).limit(50),
       supabase.from("customer_payment_submissions").select("id, bill_id, amount, method, reference, notes, status, provider_transaction_id, created_at, updated_at").eq("company_id", companyId).eq("customer_id", customerId).order("created_at", { ascending: false }).limit(50),
-      supabase.from("customer_portal_accounts").select("customer_number, is_active, is_activated, activated_at, last_login_at").eq("company_id", companyId).eq("customer_id", customerId).maybeSingle(),
+      supabase.from("customer_portal_accounts").select("customer_number, is_active, is_activated, auth_provider, avatar_url, activated_at, last_login_at").eq("company_id", companyId).eq("customer_id", customerId).maybeSingle(),
     ]);
 
     type ScheduleRow = { id: string; title: string; collection_day: string; recurrence: string; start_time: string; estimated_duration_mins: number; vehicles: { registration_number?: string; vehicle_name?: string } | null; drivers: { full_name?: string } | null };
@@ -88,10 +95,22 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       account: {
         fullName: customer.full_name,
+        billingName: (customer as { billing_name?: string | null }).billing_name || customer.full_name,
         customerNumber: customerNumber || customer.customer_number || auth.session.customerNumber,
-        whatsappNumber: customer.whatsapp_number,
+        whatsappNumber: customer.whatsapp_number || "",
         email: customer.email || "",
-        address: customer.address,
+        avatarUrl:
+          (customer as { avatar_url?: string | null }).avatar_url ||
+          (accountRes.data as { avatar_url?: string | null } | null)?.avatar_url ||
+          null,
+        authProvider:
+          (accountRes.data as { auth_provider?: string | null } | null)?.auth_provider ||
+          (customer as { auth_provider?: string | null }).auth_provider ||
+          "credentials",
+        serviceStatus:
+          (customer as { service_status?: string | null }).service_status ||
+          (plan?.name ? "active" : "pending_activation"),
+        address: customer.address || "",
         category: customer.category || "residential",
         collectionFrequency: customer.collection_frequency || "weekly",
         areaName: area?.name || "",
@@ -99,6 +118,7 @@ export async function GET(request: NextRequest) {
         planName: plan?.name || "",
         monthlyRate: Number(plan?.monthly_rate || 0),
         isActive: Boolean(customer.is_active),
+        createdAt: (customer as { created_at?: string | null }).created_at || null,
         portal: accountRes.data || null,
       },
       totals: statement.totals,
