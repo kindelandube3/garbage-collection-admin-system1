@@ -2,6 +2,7 @@
 
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { RoleNavBar } from "@/components/RoleNavBar";
+import { WhatsappTestingPanel } from "@/components/admin/WhatsappTestingPanel";
 import {
   DataTable,
   type DataTableColumn,
@@ -287,6 +288,9 @@ export default function MessagesPage() {
             </button>
           }
         />
+
+        {/* Meta Cloud API Five-Recipient Testing Mode */}
+        <WhatsappTestingPanel />
 
         {/* Safety Mode Indicator */}
         <div
