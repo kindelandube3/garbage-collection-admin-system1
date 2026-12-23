@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
       password?: string;
       role?: string;
     };
-    const staff = await addStaffAccount(auth.session.companyId, body);
+    const staff = await addStaffAccount(auth.session.companyId, body, auth.session.userId);
     return NextResponse.json({ staff }, { status: 201 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;

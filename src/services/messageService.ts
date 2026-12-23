@@ -1,6 +1,7 @@
 import { filterOptedInRecipients, getDueSoonWindow } from "@/lib/billingMath";
 import { listBills, listDueSoonBills } from "@/repositories/billRepository";
 import {
+  listCompanyIdsByWhatsappNumber,
   listCustomers,
   setCustomerOptOutByNumber,
 } from "@/repositories/customerRepository";
@@ -12,6 +13,7 @@ import {
   listQueuedOrRetryableMessages,
   updateMessageDelivery,
 } from "@/repositories/messageRepository";
+import { recordAuditSafe } from "@/services/auditService";
 import { ValidationError } from "@/services/areaService";
 import { sendWhatsappTemplate } from "@/services/whatsappProvider";
 
@@ -150,6 +152,23 @@ export async function queueTemplateMessages(params: {
     }))
   );
 
+  if (queued.length > 0) {
+    await recordAuditSafe({
+      companyId: params.companyId,
+      actorUserId: params.userId,
+      action: "messages.queued",
+      entityType: "message_batch",
+      entityId: null,
+      metadata: {
+        templateName: params.templateName,
+        audience: params.audience,
+        queuedCount: queued.length,
+        skippedOptOut: resolved.skippedOptOut,
+        scheduledFor: params.scheduledFor || null,
+      },
+    });
+  }
+
   if (params.processImmediately && !params.scheduledFor) {
     const processed = await processMessageQueue(params.companyId);
     return {
@@ -198,6 +217,23 @@ export async function queueDueSoonReminders(
       created_by_user_id: userId,
     }))
   );
+
+  if (queued.length > 0) {
+    await recordAuditSafe({
+      companyId,
+      actorUserId: userId,
+      action: "messages.reminders_queued",
+      entityType: "message_batch",
+      entityId: null,
+      metadata: {
+        templateName: "bill_due_5_days",
+        fromDate,
+        toDate,
+        queuedCount: queued.length,
+        skippedOptOut,
+      },
+    });
+  }
 
   const processed =
     processImmediately && queued.length > 0
@@ -251,11 +287,24 @@ export async function processMessageQueue(companyId: string) {
     }
   }
 
-  return {
+  const result = {
     processedCount: batch.length,
     deliveredCount,
     failedCount,
   };
+
+  if (result.processedCount > 0) {
+    await recordAuditSafe({
+      companyId,
+      actorUserId: null,
+      action: "messages.queue_processed",
+      entityType: "message_batch",
+      entityId: null,
+      metadata: result,
+    });
+  }
+
+  return result;
 }
 
 export async function getMessageLog(params: {
@@ -269,11 +318,38 @@ export async function getMessageLog(params: {
 
 export async function handleInboundStopReply(
   fromNumber: string,
-  textBody: string
+  textBody: string,
+  companyId?: string
 ): Promise<{ optedOut: boolean; updatedCustomers: number }> {
   const normalized = textBody.trim().toUpperCase();
   if (normalized === "STOP" || normalized === "UNSUBSCRIBE") {
-    const updatedCustomers = await setCustomerOptOutByNumber(fromNumber, true);
+    const cleaned = fromNumber.trim();
+    if (!cleaned) return { optedOut: true, updatedCustomers: 0 };
+
+    const companyIds = companyId
+      ? [companyId]
+      : await listCompanyIdsByWhatsappNumber(cleaned);
+
+    let updatedCustomers = 0;
+    for (const id of companyIds) {
+      const updated = await setCustomerOptOutByNumber(id, cleaned, true);
+      updatedCustomers += updated;
+      if (updated > 0) {
+        await recordAuditSafe({
+          companyId: id,
+          actorUserId: null,
+          action: "customer.whatsapp_opt_out",
+          entityType: "customer",
+          entityId: null,
+          metadata: {
+            source: "whatsapp_webhook",
+            keyword: normalized,
+            updatedCustomers: updated,
+            numberMasked: cleaned.length > 4 ? `***${cleaned.slice(-4)}` : "***",
+          },
+        });
+      }
+    }
     return { optedOut: true, updatedCustomers };
   }
   return { optedOut: false, updatedCustomers: 0 };

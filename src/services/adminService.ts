@@ -1,5 +1,6 @@
 import { hashPassword } from "@/lib/auth/password";
 import type { UserRole } from "@/lib/auth/roles";
+import { listAuditLogs } from "@/repositories/auditLogRepository";
 import { listBills } from "@/repositories/billRepository";
 import { getCompanyById, updateCompany } from "@/repositories/companyRepository";
 import { listMessages } from "@/repositories/messageRepository";
@@ -9,6 +10,7 @@ import {
   listStaff,
   updateStaff,
 } from "@/repositories/staffRepository";
+import { recordAuditSafe } from "@/services/auditService";
 import { ValidationError } from "@/services/areaService";
 
 const VALID_ROLES: readonly UserRole[] = [
@@ -20,20 +22,54 @@ const VALID_ROLES: readonly UserRole[] = [
   "fleet_manager",
 ];
 
+function formatAuditSummary(action: string, metadata: Record<string, unknown>): string {
+  switch (action) {
+    case "staff.created":
+      return `Created staff account ${String(metadata.email ?? "")} (${String(metadata.role ?? "")})`;
+    case "staff.updated":
+      return `Updated staff account (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "company.updated":
+      return `Updated company profile (${Array.isArray(metadata.changed) ? metadata.changed.join(", ") : "details"})`;
+    case "billing.run_created":
+      return `Ran billing for ${String(metadata.billingMonth ?? "")}: ${String(metadata.createdCount ?? 0)} created, ${String(metadata.skippedAlreadyBilled ?? 0)} skipped`;
+    case "payment.recorded":
+      return `Recorded ${String(metadata.method ?? "payment").replace("_", " ")} payment of ${Number(metadata.amount ?? 0).toFixed(2)}`;
+    case "messages.queued":
+      return `Queued WhatsApp "${String(metadata.templateName ?? "")}" to ${String(metadata.queuedCount ?? 0)} recipient(s)`;
+    case "messages.reminders_queued":
+      return `Queued due-soon reminders for ${String(metadata.queuedCount ?? 0)} bill(s)`;
+    case "messages.queue_processed":
+      return `Processed message queue: ${String(metadata.deliveredCount ?? 0)} delivered, ${String(metadata.failedCount ?? 0)} failed`;
+    case "customer.whatsapp_opt_out":
+      return `WhatsApp opt-out recorded (${String(metadata.numberMasked ?? "number")})`;
+    default:
+      return action.replace(/[._]/g, " ");
+  }
+}
+
+function auditTypeFromAction(action: string): "bill" | "payment" | "message" {
+  if (action.startsWith("payment.")) return "payment";
+  if (action.startsWith("messages.")) return "message";
+  if (action.startsWith("billing.")) return "bill";
+  // staff/company/opt-out events still display fine in the existing UI badge set
+  if (action.startsWith("customer.")) return "message";
+  return "bill";
+}
+
 export async function getAdminOverview(companyId: string) {
-  const [company, staff, recentBills, recentPayments, recentMessages] =
+  const [company, staff, recentBills, recentPayments, recentMessages, auditLogs] =
     await Promise.all([
       getCompanyById(companyId),
       listStaff(companyId),
       listBills({ companyId, page: 1, pageSize: 15 }),
       listPayments(companyId, 15),
       listMessages({ companyId, limit: 15 }),
+      listAuditLogs({ companyId, limit: 25 }).catch(() => []),
     ]);
 
   const staffNameById = new Map(staff.map((s) => [s.id, s.full_name]));
 
-  // Derive unified audit trail across bills, payments, and WhatsApp sends (Task T3)
-  const activity = [
+  const derivedActivity = [
     ...recentBills.items.map((b) => ({
       id: `bill-${b.id}`,
       type: "bill" as const,
@@ -66,6 +102,22 @@ export async function getAdminOverview(companyId: string) {
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
     .slice(0, 25);
 
+  const auditActivity = (auditLogs || []).map((log) => ({
+    id: `audit-${log.id}`,
+    type: auditTypeFromAction(log.action),
+    summary: formatAuditSummary(
+      log.action,
+      (log.metadata_json as Record<string, unknown>) || {}
+    ),
+    actor:
+      (log.actor_user_id && staffNameById.get(log.actor_user_id)) ||
+      (log.actor_user_id ? "Staff" : "System"),
+    timestamp: log.created_at,
+  }));
+
+  // Prefer real audit log entries when present; fall back to derived activity.
+  const activity = (auditActivity.length > 0 ? auditActivity : derivedActivity).slice(0, 25);
+
   return { company, staff, activity };
 }
 
@@ -76,7 +128,8 @@ export async function addStaffAccount(
     email?: string;
     password?: string;
     role?: string;
-  }
+  },
+  actorUserId?: string
 ) {
   const fullName = (input.full_name || "").trim();
   const email = (input.email || "").trim().toLowerCase();
@@ -93,16 +146,29 @@ export async function addStaffAccount(
     throw new ValidationError("Password must be at least 8 characters.");
   }
   if (!VALID_ROLES.includes(role)) {
-    throw new ValidationError("Role must be admin, finance, or operations.");
+    throw new ValidationError(
+      "Role must be one of: admin, finance, operations, supervisor, support, fleet_manager."
+    );
   }
 
-  return createStaff({
+  const staff = await createStaff({
     company_id: companyId,
     full_name: fullName,
     email,
     password_hash: hashPassword(password),
     role,
   });
+
+  await recordAuditSafe({
+    companyId,
+    actorUserId: actorUserId ?? null,
+    action: "staff.created",
+    entityType: "user",
+    entityId: staff.id,
+    metadata: { email: staff.email, role: staff.role, full_name: staff.full_name },
+  });
+
+  return staff;
 }
 
 export async function editStaffAccount(
@@ -126,7 +192,9 @@ export async function editStaffAccount(
   }
   if (input.role !== undefined) {
     if (!VALID_ROLES.includes(input.role as UserRole)) {
-      throw new ValidationError("Role must be admin, finance, or operations.");
+      throw new ValidationError(
+        "Role must be one of: admin, finance, operations, supervisor, support, fleet_manager."
+      );
     }
     patch.role = input.role as UserRole;
   }
@@ -134,12 +202,28 @@ export async function editStaffAccount(
     patch.is_active = Boolean(input.is_active);
   }
 
-  return updateStaff(companyId, targetUserId, patch);
+  const staff = await updateStaff(companyId, targetUserId, patch);
+
+  await recordAuditSafe({
+    companyId,
+    actorUserId,
+    action: "staff.updated",
+    entityType: "user",
+    entityId: targetUserId,
+    metadata: {
+      changed: Object.keys(patch),
+      role: staff.role,
+      is_active: staff.is_active,
+    },
+  });
+
+  return staff;
 }
 
 export async function editCompanyProfile(
   companyId: string,
-  input: { name?: string; currency?: string }
+  input: { name?: string; currency?: string },
+  actorUserId?: string
 ) {
   const patch: { name?: string; currency?: string } = {};
   if (input.name !== undefined) {
@@ -156,5 +240,16 @@ export async function editCompanyProfile(
     }
     patch.currency = code;
   }
-  return updateCompany(companyId, patch);
+  const company = await updateCompany(companyId, patch);
+
+  await recordAuditSafe({
+    companyId,
+    actorUserId: actorUserId ?? null,
+    action: "company.updated",
+    entityType: "company",
+    entityId: companyId,
+    metadata: { changed: Object.keys(patch) },
+  });
+
+  return company;
 }

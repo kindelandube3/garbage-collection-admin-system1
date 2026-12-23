@@ -20,6 +20,7 @@ import {
   createPaymentRecord,
   listPayments,
 } from "@/repositories/paymentRepository";
+import { recordAuditSafe } from "@/services/auditService";
 import { ValidationError } from "@/services/areaService";
 
 export async function getBillsList(params: {
@@ -76,6 +77,21 @@ export async function runMonthlyBillRun(params: {
     toCreate.reduce((sum, c) => sum + c.monthly_rate, 0)
   );
 
+  await recordAuditSafe({
+    companyId: params.companyId,
+    actorUserId: params.userId,
+    action: "billing.run_created",
+    entityType: "billing_run",
+    entityId: null,
+    metadata: {
+      billingMonth: params.billingMonth,
+      dueDate: params.dueDate,
+      createdCount,
+      skippedAlreadyBilled,
+      totalAmountBilled,
+    },
+  });
+
   return {
     billingMonth: params.billingMonth,
     createdCount,
@@ -128,6 +144,22 @@ export async function recordBillPayment(params: {
     validation.nextAmountPaid,
     validation.nextStatus
   );
+
+  await recordAuditSafe({
+    companyId: params.companyId,
+    actorUserId: params.userId,
+    action: "payment.recorded",
+    entityType: "payment",
+    entityId: (payment as { id?: string }).id ?? null,
+    metadata: {
+      billId: bill.id,
+      customerId: bill.customer_id,
+      amount: params.amount,
+      method: params.method,
+      reference: params.reference ?? null,
+      nextStatus: validation.nextStatus,
+    },
+  });
 
   return { payment, bill: updatedBill };
 }

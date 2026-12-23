@@ -5,6 +5,11 @@ import {
   SESSION_DURATION_SECONDS,
   signSessionToken,
 } from "@/lib/auth/session";
+import {
+  checkLoginRateLimit,
+  clearLoginRateLimit,
+  getLoginClientIp,
+} from "@/lib/auth/loginRateLimit";
 import { STRINGS } from "@/lib/strings";
 
 interface LoginRequestBody {
@@ -17,11 +22,26 @@ export async function POST(request: Request) {
     const body = (await request.json()) as LoginRequestBody;
     const email = typeof body.email === "string" ? body.email : "";
     const password = typeof body.password === "string" ? body.password : "";
+    const clientIp = getLoginClientIp(request);
 
     if (!email.trim() || !password) {
       return NextResponse.json(
         { error: STRINGS.auth.missingCredentials },
         { status: 400 }
+      );
+    }
+
+    const rateLimit = checkLoginRateLimit({ ip: clientIp, email });
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "Too many sign-in attempts. Please wait a few minutes and try again.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        }
       );
     }
 
@@ -32,6 +52,8 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
+
+    clearLoginRateLimit({ ip: clientIp, email });
 
     const token = await signSessionToken({
       userId: user.id,

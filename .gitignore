@@ -38,3 +38,7 @@ Thumbs.db
 # Local planning / temporary import files
 Garbage collection admin system intern task plan*.pdf
 clickup-tasks-import.csv
+
+# Operational exports (may contain PII/data)
+backups/
+

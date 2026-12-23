@@ -12,7 +12,11 @@ export async function PATCH(request: NextRequest) {
       name?: string;
       currency?: string;
     };
-    const company = await editCompanyProfile(auth.session.companyId, body);
+    const company = await editCompanyProfile(
+      auth.session.companyId,
+      body,
+      auth.session.userId
+    );
     return NextResponse.json({ company }, { status: 200 });
   } catch (error) {
     const status = error instanceof ValidationError ? 400 : 500;

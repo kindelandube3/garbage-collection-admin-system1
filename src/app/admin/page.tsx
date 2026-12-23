@@ -13,11 +13,19 @@ import {
   StatusBadge,
 } from "@/components/ui";
 
+type StaffRole =
+  | "admin"
+  | "finance"
+  | "operations"
+  | "supervisor"
+  | "support"
+  | "fleet_manager";
+
 interface StaffRow {
   id: string;
   full_name: string;
   email: string;
-  role: "admin" | "finance" | "operations";
+  role: StaffRole;
   is_active: boolean;
 }
 
@@ -175,18 +183,22 @@ export default function AdminPage() {
     {
       key: "role",
       header: "Role",
-      render: (s) => (
-        <StatusBadge
-          label={s.role}
-          tone={
-            s.role === "admin"
-              ? "success"
-              : s.role === "finance"
-                ? "warning"
-                : "info"
-          }
-        />
-      ),
+      render: (s) => {
+        const tone =
+          s.role === "admin"
+            ? "success"
+            : s.role === "finance"
+              ? "warning"
+              : s.role === "operations"
+                ? "info"
+                : s.role === "supervisor"
+                  ? "info"
+                  : s.role === "fleet_manager"
+                    ? "neutral"
+                    : "neutral";
+        const label = s.role.replace("_", " ");
+        return <StatusBadge label={label} tone={tone} />;
+      },
     },
     {
       key: "status",

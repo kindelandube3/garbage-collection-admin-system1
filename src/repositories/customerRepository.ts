@@ -288,18 +288,46 @@ export async function listActiveCustomersForBilling(companyId: string): Promise<
   });
 }
 
+export async function listCompanyIdsByWhatsappNumber(
+  whatsappNumber: string
+): Promise<string[]> {
+  const supabase = getSupabaseServerClient();
+  const cleaned = whatsappNumber.trim();
+  if (!cleaned) return [];
+
+  const { data, error } = await supabase
+    .from("customers")
+    .select("company_id")
+    .eq("whatsapp_number", cleaned);
+
+  if (error) {
+    throw new Error(`Failed to look up customer companies: ${error.message}`);
+  }
+
+  const ids = new Set<string>();
+  for (const row of data || []) {
+    const companyId = row.company_id as string | null;
+    if (companyId) ids.add(companyId);
+  }
+  return [...ids];
+}
+
 export async function setCustomerOptOutByNumber(
+  companyId: string,
   whatsappNumber: string,
   optOut: boolean
 ): Promise<number> {
   const supabase = getSupabaseServerClient();
   const cleaned = whatsappNumber.trim();
+  if (!cleaned) return 0;
+
   const { data, error } = await supabase
     .from("customers")
     .update({
       whatsapp_opt_out: optOut,
       updated_at: new Date().toISOString(),
     })
+    .eq("company_id", companyId)
     .eq("whatsapp_number", cleaned)
     .select("id");
 
