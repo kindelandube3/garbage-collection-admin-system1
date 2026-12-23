@@ -42,3 +42,4 @@ clickup-tasks-import.csv
 # Operational exports (may contain PII/data)
 backups/
 
+.vercel
