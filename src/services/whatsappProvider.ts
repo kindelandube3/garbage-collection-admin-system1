@@ -1,4 +1,4 @@
-﻿import type { MessageTemplate } from "@/repositories/messageRepository";
+import type { MessageTemplate } from "@/repositories/messageRepository";
 
 export type WhatsappMode = "mock" | "meta_test" | "meta_production";
 
@@ -23,12 +23,22 @@ export function getWhatsappMode(): WhatsappMode {
   return "mock";
 }
 
+export function getWhatsappApiVersion(): string {
+  const raw = (process.env.WHATSAPP_API_VERSION || "v21.0").trim();
+  return /^v\d+\.\d+$/.test(raw) ? raw : "v21.0";
+}
+
 export function getWhatsappConfigStatus() {
   const mode = getWhatsappMode();
   return {
     mode,
+    apiVersion: getWhatsappApiVersion(),
+    phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID || "",
+    businessAccountId: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID || "",
+    testPhoneNumber: process.env.WHATSAPP_TEST_PHONE_NUMBER || "",
     hasAccessToken: Boolean(process.env.WHATSAPP_ACCESS_TOKEN),
     hasPhoneNumberId: Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID),
+    hasBusinessAccountId: Boolean(process.env.WHATSAPP_BUSINESS_ACCOUNT_ID),
     hasVerifyToken: Boolean(process.env.WHATSAPP_VERIFY_TOKEN),
     hasAppSecret: Boolean(process.env.WHATSAPP_APP_SECRET),
     hasTestRecipient: Boolean(process.env.WHATSAPP_TEST_RECIPIENT_NUMBER),
@@ -39,6 +49,199 @@ export function getWhatsappConfigStatus() {
       Boolean(process.env.WHATSAPP_VERIFY_TOKEN) &&
       Boolean(process.env.WHATSAPP_APP_SECRET),
   };
+}
+
+export interface MetaCloudSendResult {
+  ok: boolean;
+  status: "submitted" | "failed";
+  whatsappMessageId?: string;
+  errorCode?: string;
+  errorMessage?: string;
+  tokenExpired?: boolean;
+  unauthorizedRecipient?: boolean;
+}
+
+export async function checkMetaCloudConnection(): Promise<{
+  connected: boolean;
+  displayPhoneNumber: string | null;
+  verifiedName: string | null;
+  errorCode?: string;
+  errorMessage?: string;
+  tokenExpired?: boolean;
+}> {
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const apiVersion = getWhatsappApiVersion();
+
+  if (!accessToken || !phoneNumberId) {
+    return {
+      connected: false,
+      displayPhoneNumber: process.env.WHATSAPP_TEST_PHONE_NUMBER || null,
+      verifiedName: null,
+      errorCode: "MISSING_CREDENTIALS",
+      errorMessage:
+        "WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID are required to connect to Meta WhatsApp Cloud API.",
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/${apiVersion}/${encodeURIComponent(phoneNumberId)}?fields=display_phone_number,verified_name`,
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+      }
+    );
+    const json = (await res.json()) as {
+      display_phone_number?: string;
+      verified_name?: string;
+      error?: { message?: string; code?: number };
+    };
+    if (!res.ok) {
+      const code = json.error?.code ? String(json.error.code) : String(res.status);
+      const tokenExpired = res.status === 401 || code === "190";
+      return {
+        connected: false,
+        displayPhoneNumber: process.env.WHATSAPP_TEST_PHONE_NUMBER || null,
+        verifiedName: null,
+        errorCode: code,
+        errorMessage: tokenExpired
+          ? "Temporary Meta access token has expired (code 190). Generate a fresh token in Meta Developer Console."
+          : json.error?.message || `Meta Graph API HTTP ${res.status}`,
+        tokenExpired,
+      };
+    }
+
+    return {
+      connected: true,
+      displayPhoneNumber:
+        json.display_phone_number || process.env.WHATSAPP_TEST_PHONE_NUMBER || null,
+      verifiedName: json.verified_name || null,
+    };
+  } catch (err) {
+    return {
+      connected: false,
+      displayPhoneNumber: process.env.WHATSAPP_TEST_PHONE_NUMBER || null,
+      verifiedName: null,
+      errorCode: "NETWORK_ERROR",
+      errorMessage: err instanceof Error ? err.message : "Network error reaching Meta Graph API.",
+    };
+  }
+}
+
+/**
+ * Sends a real WhatsApp Cloud API message (never simulated).
+ * Marks accepted requests as `submitted` (not `delivered`) — real delivery statuses
+ * (`sent`, `delivered`, `read`, `failed`) arrive via Meta webhooks.
+ */
+export async function sendMetaCloudMessage(params: {
+  to: string;
+  sendMode: "template" | "text";
+  templateName?: string;
+  templateLanguage?: string;
+  templateParameters?: string[];
+  textBody?: string;
+}): Promise<MetaCloudSendResult> {
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const apiVersion = getWhatsappApiVersion();
+
+  if (!accessToken || !phoneNumberId) {
+    return {
+      ok: false,
+      status: "failed",
+      errorCode: "MISSING_CREDENTIALS",
+      errorMessage:
+        "WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID must be configured in environment variables.",
+    };
+  }
+
+  const normalizedTo = params.to.trim().replace(/^\+/, "");
+  const payload: Record<string, unknown> =
+    params.sendMode === "text" && params.textBody?.trim()
+      ? {
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: normalizedTo,
+          type: "text",
+          text: { preview_url: false, body: params.textBody.trim() },
+        }
+      : {
+          messaging_product: "whatsapp",
+          to: normalizedTo,
+          type: "template",
+          template: {
+            name: (params.templateName || "hello_world").trim(),
+            language: { code: (params.templateLanguage || "en_US").trim() },
+            ...(params.templateParameters &&
+            params.templateParameters.length > 0 &&
+            (params.templateName || "hello_world") !== "hello_world"
+              ? {
+                  components: [
+                    {
+                      type: "body",
+                      parameters: params.templateParameters.map((text) => ({
+                        type: "text",
+                        text,
+                      })),
+                    },
+                  ],
+                }
+              : {}),
+          },
+        };
+
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/${apiVersion}/${encodeURIComponent(phoneNumberId)}/messages`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      }
+    );
+
+    const json = (await res.json()) as {
+      messages?: Array<{ id?: string }>;
+      error?: { message?: string; code?: number; error_subcode?: number };
+    };
+
+    if (!res.ok) {
+      const code = json.error?.code ? String(json.error.code) : String(res.status);
+      const tokenExpired = res.status === 401 || code === "190";
+      const unauthorizedRecipient = code === "131030";
+      return {
+        ok: false,
+        status: "failed",
+        errorCode: code,
+        errorMessage: tokenExpired
+          ? "Meta access token has expired (code 190). Refresh WHATSAPP_ACCESS_TOKEN in your environment variables."
+          : unauthorizedRecipient
+            ? "Recipient phone number is not in Meta's WhatsApp API allowed test list (code 131030). Add and verify the number in Meta Developer Console."
+            : json.error?.message || `Meta Cloud API HTTP ${res.status}`,
+        tokenExpired,
+        unauthorizedRecipient,
+      };
+    }
+
+    const wamid = json.messages?.[0]?.id;
+    return {
+      ok: true,
+      status: "submitted",
+      whatsappMessageId: wamid || undefined,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: "failed",
+      errorCode: "NETWORK_ERROR",
+      errorMessage: err instanceof Error ? err.message : "Network error calling Meta Cloud API.",
+    };
+  }
 }
 
 /**

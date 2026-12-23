@@ -1,6 +1,10 @@
-﻿import crypto from "node:crypto";
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { handleInboundStopReply } from "@/services/messageService";
+import {
+  type MetaWebhookStatusItem,
+  processMetaDeliveryStatuses,
+} from "@/services/whatsappTestingService";
 
 function verifyMetaSignature(rawBody: string, headerValue: string | null): boolean {
   const appSecret = process.env.WHATSAPP_APP_SECRET;
@@ -66,12 +70,14 @@ export async function POST(request: NextRequest) {
         changes?: Array<{
           value?: {
             messages?: Array<{ from?: string; text?: { body?: string } }>;
+            statuses?: MetaWebhookStatusItem[];
           };
         }>;
       }>;
     };
 
     const incoming: Array<{ from: string; text: string }> = [];
+    const statuses: MetaWebhookStatusItem[] = [];
 
     if (body.from && body.text) {
       incoming.push({ from: body.from, text: body.text });
@@ -87,6 +93,9 @@ export async function POST(request: NextRequest) {
             incoming.push({ from: formatted, text: msg.text.body });
           }
         }
+        for (const st of change.value?.statuses || []) {
+          statuses.push(st);
+        }
       }
     }
 
@@ -96,7 +105,20 @@ export async function POST(request: NextRequest) {
       if (res.optedOut) optedOutCount += res.updatedCustomers;
     }
 
-    return NextResponse.json({ ok: true, optedOutCount }, { status: 200 });
+    const statusResult =
+      statuses.length > 0
+        ? await processMetaDeliveryStatuses(statuses)
+        : { processed: 0, duplicatesSkipped: 0 };
+
+    return NextResponse.json(
+      {
+        ok: true,
+        optedOutCount,
+        statusesProcessed: statusResult.processed,
+        duplicateStatusesSkipped: statusResult.duplicatesSkipped,
+      },
+      { status: 200 }
+    );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Webhook processing failed";

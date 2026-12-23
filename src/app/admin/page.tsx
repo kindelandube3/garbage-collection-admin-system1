@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { RoleNavBar } from "@/components/RoleNavBar";
 import { CustomerPortalAccountsPanel } from "@/components/admin/CustomerPortalAccountsPanel";
 import { PaymentSubmissionsPanel } from "@/components/admin/PaymentSubmissionsPanel";
+import { WhatsappTestingPanel } from "@/components/admin/WhatsappTestingPanel";
 import {
   DataTable,
   type DataTableColumn,
@@ -389,6 +390,8 @@ export default function AdminPage() {
         <CustomerPortalAccountsPanel />
 
         <PaymentSubmissionsPanel />
+
+        <WhatsappTestingPanel />
 
         {/* Audit Trail (Task T3) */}
         <section className="space-y-3">
