@@ -24,6 +24,7 @@ const PROTECTED_PREFIXES = [
   "/analytics",
   "/notifications",
   "/messages",
+  "/whatsapp-inbox",
   "/settings",
   "/admin",
 ];
@@ -104,6 +105,7 @@ export const config = {
     "/analytics/:path*",
     "/notifications/:path*",
     "/messages/:path*",
+    "/whatsapp-inbox/:path*",
     "/settings/:path*",
     "/admin/:path*",
   ],

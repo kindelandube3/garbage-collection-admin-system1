@@ -1,7 +1,10 @@
 ﻿import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { handleInboundStopReply } from "@/services/messageService";
-
+import {
+  storeInboundMessage,
+  updateMessageStatus,
+} from "@/services/whatsappMessages";
 function verifyMetaSignature(rawBody: string, headerValue: string | null): boolean {
   const appSecret = process.env.WHATSAPP_APP_SECRET;
   if (!appSecret) return true; // Not configured; allow for mock/dev setups.
@@ -39,7 +42,15 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * Inbound WhatsApp webhook handler (STOP opt-out enforcement)
+ * Inbound WhatsApp webhook handler (POST)
+ *
+ * Handles:
+ *   - Incoming text and media messages (stored, conversation created/updated)
+ *   - Message status updates (sent/delivered/read/failed)
+ *   - STOP/UNSUBSCRIBE opt-out keywords
+ *
+ * Always returns 200 to Meta once the payload is accepted, so Meta does not
+ * redeliver. Duplicate message IDs are ignored.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -60,43 +71,128 @@ export async function POST(request: NextRequest) {
     }
 
     const body = JSON.parse(rawBody || "{}") as {
-      from?: string;
-      text?: string;
+      object?: string;
       entry?: Array<{
+        id?: string;
         changes?: Array<{
+          field?: string;
           value?: {
-            messages?: Array<{ from?: string; text?: { body?: string } }>;
+            messaging_product?: string;
+            metadata?: {
+              display_phone_number?: string;
+              phone_number_id?: string;
+            };
+            contacts?: Array<{ wa_id?: string; profile?: { name?: string } }>;
+            messages?: Array<{
+              id?: string;
+              from?: string;
+              timestamp?: string;
+              type?: string;
+              text?: { body?: string };
+              [key: string]: unknown;
+            }>;
+            statuses?: Array<{
+              id?: string;
+              status?: string;
+              timestamp?: string;
+              recipient_id?: string;
+              [key: string]: unknown;
+            }>;
+            errors?: Array<{ code?: number; title?: string; message?: string }>;
+            [key: string]: unknown;
           };
         }>;
       }>;
     };
 
-    const incoming: Array<{ from: string; text: string }> = [];
-
-    if (body.from && body.text) {
-      incoming.push({ from: body.from, text: body.text });
-    }
+    let processedInbound = 0;
+    let processedStatuses = 0;
+    let skippedDuplicates = 0;
 
     for (const entry of body.entry || []) {
       for (const change of entry.changes || []) {
-        for (const msg of change.value?.messages || []) {
-          if (msg.from && msg.text?.body) {
-            const formatted = msg.from.startsWith("+")
-              ? msg.from
-              : `+${msg.from}`;
-            incoming.push({ from: formatted, text: msg.text.body });
+        const value = change.value;
+        if (!value) continue;
+
+        // --- Inbound messages ---
+        for (const msg of value.messages || []) {
+          const metaMessageId = msg.id;
+          const from = msg.from;
+          if (!metaMessageId || !from) continue;
+
+          const formattedFrom = from.startsWith("+") ? from : `+${from}`;
+          const timestamp = msg.timestamp || new Date().toISOString();
+
+          // Duplicate protection: skip if this Meta message ID was already stored.
+          const alreadyStored = await storeInboundMessage({
+            companyId: null, // resolved below inside storeInboundMessage via customer lookup
+            whatsappMessageId: metaMessageId,
+            conversationId: null,
+            direction: "inbound",
+            messageType: (msg.type as string) || "text",
+            textBody: msg.text?.body ?? null,
+            mediaUrl:
+              (msg as { image?: { id?: string } })?.image?.id ??
+              (msg as { document?: { id?: string } })?.document?.id ??
+              (msg as { audio?: { id?: string } })?.audio?.id ??
+              (msg as { video?: { id?: string } })?.video?.id ??
+              null,
+            mediaType:
+              (msg as { image?: unknown })?.image
+                ? "image"
+                : (msg as { document?: unknown })?.document
+                  ? "document"
+                  : (msg as { audio?: unknown })?.audio
+                    ? "audio"
+                    : (msg as { video?: unknown })?.video
+                      ? "video"
+                      : (msg as { contacts?: unknown })?.contacts
+                        ? "contacts"
+                        : (msg as { location?: unknown })?.location
+                          ? "location"
+                          : (msg as { interactive?: unknown })?.interactive
+                            ? "interactive"
+                            : "text",
+            timestamp,
+            from: formattedFrom,
+            contactName:
+              value.contacts?.[0]?.profile?.name ?? null,
+          });
+
+          if (alreadyStored) {
+            skippedDuplicates += 1;
+          } else {
+            processedInbound += 1;
+
+            // STOP / UNSUBSCRIBE opt-out handling for text messages.
+            if (msg.type === "text" && msg.text?.body) {
+              await handleInboundStopReply(formattedFrom, msg.text.body);
+              // Opt-out is recorded inside handleInboundStopReply; no further action needed here.
+            }
           }
+        }
+
+        // --- Message status updates (delivery/read/etc.) ---
+        for (const status of value.statuses || []) {
+          const statusMsgId = status.id;
+          const statusValue = status.status;
+          if (!statusMsgId || !statusValue) continue;
+
+          await updateMessageStatus(statusMsgId, statusValue);
+          processedStatuses += 1;
         }
       }
     }
 
-    let optedOutCount = 0;
-    for (const item of incoming) {
-      const res = await handleInboundStopReply(item.from, item.text);
-      if (res.optedOut) optedOutCount += res.updatedCustomers;
-    }
-
-    return NextResponse.json({ ok: true, optedOutCount }, { status: 200 });
+    return NextResponse.json(
+      {
+        ok: true,
+        processedInbound,
+        processedStatuses,
+        skippedDuplicates,
+      },
+      { status: 200 }
+    );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Webhook processing failed";

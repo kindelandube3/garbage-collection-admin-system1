@@ -156,6 +156,12 @@ function NavIcon({ name }: { name: NavLabelKey }) {
           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" strokeLinejoin="round" />
         </svg>
       );
+    case "whatsappInbox":
+      return (
+        <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+          <path d="M22 12c0-4.71-3.69-8.55-8.29-8.7a4 4 0 0 0-1.16 0C9.69 3.45 6 7.29 6 12c0 4.42 3.26 8.06 7.44 7.94-.33.04-.67.06-1.02.06-2.47 0-4.84-.82-6.64-2.22M20 12c0 .78-.09 1.53-.23 2.25a1 1 0 0 1-.14.23A1 1 0 0 1 19.5 15c-.52 0-1-.34-1-.85v-3.5c0-.51.48-.85 1-.85a1 1 0 0 1 .14.23A9 9 0 0 0 20 12ZM7 10c0-2.21.84-4.31 2.24-5.81a1 1 0 0 1 .14-.23A1 1 0 0 1 9.5 4c.52 0 1 .34 1 .85v3.5c0 .51-.48.85-1 .85a1 1 0 0 1-.14-.23A9 9 0 0 0 7 10Z" strokeLinejoin="round" />
+        </svg>
+      );
     case "settings":
       return (
         <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">

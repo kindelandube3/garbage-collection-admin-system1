@@ -34,6 +34,7 @@ export type NavLabelKey =
   | "analytics"
   | "notifications"
   | "messages"
+  | "whatsappInbox"
   | "settings"
   | "admin";
 
@@ -147,6 +148,12 @@ export const ROLE_NAV_ITEMS: readonly RoleNavItem[] = [
   {
     href: "/messages",
     labelKey: "messages",
+    group: "communication",
+    allowedRoles: ["admin", "finance", "operations", "support", "supervisor"],
+  },
+  {
+    href: "/whatsapp-inbox",
+    labelKey: "whatsappInbox",
     group: "communication",
     allowedRoles: ["admin", "finance", "operations", "support", "supervisor"],
   },

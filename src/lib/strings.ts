@@ -120,6 +120,7 @@ export const STRINGS = {
     analytics: "Analytics & Reports",
     notifications: "Notifications",
     messages: "WhatsApp Notices",
+    whatsappInbox: "WhatsApp Inbox",
     settings: "Settings",
     admin: "Staff & Permissions",
   },
