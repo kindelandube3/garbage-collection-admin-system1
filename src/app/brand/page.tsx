@@ -121,7 +121,7 @@ export default function BrandPreviewPage() {
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
+          backgroundColor: "rgba(247, 250, 253, 0.78)",
           borderColor: "var(--color-border)",
         }}
       >
@@ -189,11 +189,11 @@ export default function BrandPreviewPage() {
 
             <div
               className="flex flex-col justify-between gap-6 rounded-2xl border p-6"
-              style={{ backgroundColor: "#123B50", borderColor: "#087E8B" }}
+              style={{ backgroundColor: "#171D26", borderColor: "#394657" }}
             >
               <p
                 className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "#D9EEF0" }}
+                style={{ color: "#D5E1EF" }}
               >
                 Full Wordmark · Dark Surface
               </p>
@@ -625,7 +625,7 @@ export default function BrandPreviewPage() {
                 <div
                   className="flex items-center justify-between border-b px-4 py-3"
                   style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.9)",
+                    backgroundColor: "rgba(247, 250, 253, 0.82)",
                     borderColor: "var(--color-border)",
                   }}
                 >
@@ -659,7 +659,7 @@ export default function BrandPreviewPage() {
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(95deg, rgba(18,59,80,0.96) 0%, rgba(8,126,139,0.84) 50%, rgba(18,59,80,0.32) 100%)",
+                          "linear-gradient(95deg, rgba(23,29,38,0.95) 0%, rgba(36,45,56,0.84) 50%, rgba(57,70,87,0.36) 100%)",
                       }}
                     />
                     <div className="relative z-10 max-w-md space-y-2.5">

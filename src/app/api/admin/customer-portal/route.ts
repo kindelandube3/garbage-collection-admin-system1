@@ -1,9 +1,10 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/auth/requireApiSession";
 import { ValidationError } from "@/services/areaService";
 import {
   createDirectPortalAccount,
   createPortalInvitation,
+  generateTemporaryCredentials,
   listCustomerPortalAccounts,
 } from "@/services/customerPortalService";
 
@@ -26,11 +27,35 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as {
       customerId?: string;
       purpose?: "activation" | "password_reset";
-      mode?: "link" | "direct";
+      mode?: "link" | "direct" | "generate";
       password?: string;
       customerNumberPrefix?: string;
     };
     if (!body.customerId) throw new ValidationError("customerId is required.");
+
+    if (body.mode === "generate") {
+      // Auto-generate unique yearly customer ID (INV-YYYY-NNNN) + CSPRNG temporary password.
+      const result = await generateTemporaryCredentials({
+        companyId: auth.session.companyId,
+        customerId: body.customerId,
+        actorUserId: auth.session.userId,
+        customerNumberPrefix: body.customerNumberPrefix,
+      });
+      return NextResponse.json(
+        {
+          ok: true,
+          mode: "generate",
+          account: result.account,
+          temporaryPassword: result.temporaryPassword,
+          created: result.created,
+          mustChangePassword: true,
+          message: result.created
+            ? `Customer portal account ${result.account.customer_number} created with a one-time temporary password.`
+            : `Temporary credentials regenerated for ${result.account.customer_number}.`,
+        },
+        { status: result.created ? 201 : 200 }
+      );
+    }
 
     if (body.mode === "direct") {
       // Admin creates the account (if needed) and sets the initial/reset password immediately.

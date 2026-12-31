@@ -34,8 +34,7 @@ export function DataTable<T>({
           {[1, 2, 3, 4].map((index) => (
             <div
               key={index}
-              className="h-10 animate-pulse rounded-lg"
-              style={{ backgroundColor: "var(--color-surface-elevated)" }}
+              className="eco-shimmer h-10 rounded-lg"
             />
           ))}
         </div>
@@ -61,9 +60,9 @@ export function DataTable<T>({
             <tr
               className="border-b text-[11px] font-semibold uppercase tracking-wider"
               style={{
-                backgroundColor: "var(--color-sidebar)",
+                backgroundColor: "rgba(23, 29, 38, 0.92)",
                 borderColor: "var(--color-border)",
-                color: "var(--color-text-muted)",
+                color: "#D5E1EF",
               }}
             >
               {columns.map((column) => (
@@ -82,7 +81,7 @@ export function DataTable<T>({
             {rows.map((row) => (
               <tr
                 key={rowKey(row)}
-                className="border-b transition-colors last:border-b-0 hover:bg-[var(--color-surface-elevated)]"
+                className="border-b transition-colors duration-150 last:border-b-0 hover:bg-[#D5E1EF]/35"
                 style={{ borderColor: "var(--color-border)" }}
               >
                 {columns.map((column) => (

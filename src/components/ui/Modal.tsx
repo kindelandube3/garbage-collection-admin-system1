@@ -45,15 +45,11 @@ export function Modal({
         type="button"
         aria-label="Close modal"
         onClick={onClose}
-        className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
+        className="eco-animate-backdrop fixed inset-0 bg-[#171D26]/55 backdrop-blur-[4px]"
       />
 
       <div
-        className="eco-card eco-animate-enter relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden"
-        style={{
-          backgroundColor: "var(--color-surface)",
-          borderColor: "var(--color-border-strong)",
-        }}
+        className="glass-modal eco-animate-modal relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl"
       >
         <div
           className="flex items-start justify-between gap-4 border-b px-6 py-4"
@@ -94,7 +90,7 @@ export function Modal({
           <div
             className="flex flex-wrap items-center justify-end gap-2.5 border-t px-6 py-4"
             style={{
-              backgroundColor: "var(--color-sidebar)",
+              backgroundColor: "rgba(213, 225, 239, 0.35)",
               borderColor: "var(--color-border)",
             }}
           >

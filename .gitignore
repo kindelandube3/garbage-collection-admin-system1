@@ -45,3 +45,5 @@ backups/
 # Vercel local project link (projectId/orgId only, no secrets; safe to preserve)
 .vercel/*
 !.vercel/project.json
+.vercel
+.env*

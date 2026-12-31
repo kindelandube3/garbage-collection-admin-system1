@@ -206,6 +206,7 @@ test("legacy insecure phone-number portal endpoint is disabled", () => {
 test("every protected portal API route requires a customer session", () => {
   const protectedRoutes = [
     "src/app/api/portal/auth/me/route.ts",
+    "src/app/api/portal/auth/change-password/route.ts",
     "src/app/api/portal/account/route.ts",
     "src/app/api/portal/payments/route.ts",
     "src/app/api/portal/requests/route.ts",
@@ -214,7 +215,7 @@ test("every protected portal API route requires a customer session", () => {
   ];
   for (const route of protectedRoutes) {
     const src = read(route);
-    assert.match(src, /requireCustomerSession\(request\)/, `${route} must call requireCustomerSession`);
+    assert.match(src, /requireCustomerSession\(request[\s,)]/, `${route} must call requireCustomerSession`);
     assert.doesNotMatch(src, /requireApiSession/, `${route} must not accept staff sessions`);
   }
 });
@@ -234,7 +235,7 @@ test("portal API routes scope data access by the session company and customer", 
 
   const profile = read("src/app/api/portal/profile/route.ts");
   assert.match(profile, /\.eq\("company_id", companyId\)\.eq\("id", customerId\)/);
-  assert.doesNotMatch(profile, /full_name\s*[:=]|address\s*[:=]|area_id|plan_id/, "profile may only edit contact details");
+  assert.doesNotMatch(profile, /full_name\s*[:=]|customer_number\s*[:=]|area_id|plan_id/, "profile must never allow editing full_name, customer_number, area_id, or plan_id");
 });
 
 test("customers can never mark bills paid directly", () => {
@@ -382,4 +383,118 @@ test("portal migrations enable RLS, hash-only tokens, and global customer-number
   const m5 = read("supabase/migrations/0005_customer_number_global_unique.sql");
   assert.match(m5, /CREATE UNIQUE INDEX IF NOT EXISTS idx_customer_portal_accounts_customer_number_global/);
   assert.match(m5, /CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_customer_number_global/);
+
+  const m6 = read("supabase/migrations/0006_portal_must_change_password.sql");
+  assert.match(m6, /ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE/);
+});
+
+test("yearly customer ID and CSPRNG temporary password generation work securely", async () => {
+  const { formatYearlyCustomerNumber, generateTemporaryPassword, isValidCustomerNumber } =
+    await import("../src/lib/auth/portalTokens.ts");
+
+  const id1 = formatYearlyCustomerNumber(1, 2026);
+  const id2 = formatYearlyCustomerNumber(2, 2026);
+  assert.equal(id1, "INV-2026-0001");
+  assert.equal(id2, "INV-2026-0002");
+  assert.equal(isValidCustomerNumber(id1), true);
+
+  const dynamicYearId = formatYearlyCustomerNumber(12);
+  assert.equal(dynamicYearId, `INV-${new Date().getUTCFullYear()}-0012`);
+
+  const p1 = generateTemporaryPassword(12);
+  const p2 = generateTemporaryPassword(12);
+  assert.equal(p1.length, 12);
+  assert.notEqual(p1, p2);
+  assert.match(p1, /[A-Z]/);
+  assert.match(p1, /[a-z]/);
+  assert.match(p1, /[2-9]/);
+  assert.match(p1, /[!@#$%&*\-_]/);
+});
+
+test("forced first-login password change cannot be bypassed in middleware or APIs", () => {
+  const mw = read("src/middleware.ts");
+  assert.match(mw, /customerSession\?\.mustChangePassword/);
+  assert.match(mw, /\/portal\/change-password/);
+
+  const guard = read("src/lib/auth/requireCustomerSession.ts");
+  assert.match(guard, /must_change_password/);
+  assert.match(guard, /allowPasswordChangeRequired/);
+  assert.match(guard, /status:\s*403/);
+
+  const changeApi = read("src/app/api/portal/auth/change-password/route.ts");
+  assert.match(changeApi, /allowPasswordChangeRequired:\s*true/);
+  assert.match(changeApi, /mustChangePassword:\s*false/);
+
+  const service = read("src/services/customerPortalService.ts");
+  assert.match(service, /generateTemporaryCredentials/);
+  assert.match(service, /changePortalPassword/);
+  assert.match(service, /must_change_password:\s*true/);
+  assert.match(service, /must_change_password:\s*false/);
+});
+
+test("admin credential generator UI exposes one-time copy and never displays password_hash", () => {
+  const panel = read("src/components/admin/CustomerPortalAccountsPanel.tsx");
+  assert.match(panel, /Generate Credentials/);
+  assert.match(panel, /Copy Credentials/);
+  assert.match(panel, /mode:\s*"generate"/);
+  assert.doesNotMatch(panel, /password_hash/);
+});
+
+test("customer portal sidebar shell implements grouped dark graphite layout", () => {
+  const shell = read("src/components/portal/CustomerPortalShell.tsx");
+  assert.match(shell, /OVERVIEW/);
+  assert.match(shell, /WASTE COLLECTION/);
+  assert.match(shell, /ACCOUNT MANAGEMENT/);
+  assert.match(shell, /SUPPORT/);
+  assert.match(shell, /eco-sidebar/);
+  assert.match(shell, /eco-nav-active/);
+  assert.match(shell, /Collapse sidebar/);
+});
+
+test("google oauth state signing + PKCE request round-trips and rejects tampering", async () => {
+  process.env.AUTH_SECRET = "test-secret-for-unit-tests-at-least-32-chars";
+  process.env.GOOGLE_OAUTH_CLIENT_ID = "test-client-id.apps.googleusercontent.com";
+  process.env.GOOGLE_OAUTH_CLIENT_SECRET = "test-client-secret";
+  const { createGoogleOAuthRequest, verifyGoogleOAuthStateCookie } = await import(
+    "../src/lib/auth/googleOAuth.ts"
+  );
+
+  const req = createGoogleOAuthRequest("http://localhost:3000/api/portal/auth/google/callback");
+  assert.match(req.authUrl, /^https:\/\/accounts\.google\.com\/o\/oauth2\/v2\/auth\?/);
+  assert.match(req.authUrl, /code_challenge_method=S256/);
+  assert.match(req.authUrl, /prompt=select_account/);
+
+  const verified = verifyGoogleOAuthStateCookie(req.signedStateCookie);
+  assert.ok(verified);
+  assert.ok(verified.state.length > 10);
+  assert.ok(verified.codeVerifier.length > 10);
+
+  // Tampered state cookie must fail verification
+  assert.equal(verifyGoogleOAuthStateCookie(`${req.signedStateCookie}tampered`), null);
+});
+
+test("google oauth callback enforces verified email, handles cancel, and prevents duplicate accounts", () => {
+  const oauthLib = read("src/lib/auth/googleOAuth.ts");
+  assert.match(oauthLib, /userJson\.email_verified !== true/);
+  assert.match(oauthLib, /https:\/\/oauth2\.googleapis\.com\/token/);
+  assert.match(oauthLib, /https:\/\/openidconnect\.googleapis\.com\/v1\/userinfo/);
+
+  const callback = read("src/app/api/portal/auth/google/callback/route.ts");
+  assert.match(callback, /access_denied/);
+  assert.match(callback, /verifyGoogleOAuthStateCookie/);
+  assert.match(callback, /findOrCreateGooglePortalCustomer/);
+  assert.match(callback, /CUSTOMER_SESSION_COOKIE_NAME/);
+
+  const service = read("src/services/customerPortalService.ts");
+  assert.match(service, /findOrCreateGooglePortalCustomer/);
+  assert.match(service, /service_status:\s*"pending_activation"/);
+  assert.match(service, /customer_portal\.google_registered/);
+
+  const m7 = read("supabase/migrations/0007_google_oauth_customer_portal.sql");
+  assert.match(m7, /idx_customers_google_sub_unique/);
+  assert.match(m7, /idx_customer_portal_accounts_google_sub_unique/);
+
+  const repo = read("src/repositories/customerRepository.ts");
+  assert.match(repo, /customer_number\.ilike/);
+  assert.match(repo, /email\.ilike/);
 });
